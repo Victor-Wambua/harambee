@@ -6,13 +6,19 @@ const SANDBOX = { GATEWAY_URL: 'https://gateway-sbx.victorwambua004.workers.dev'
 describe('the sandbox environment', () => {
   it('tells the app it is the sandbox, with a flat KES 1 charge, and offers no demo outcomes', async () => {
     const h = harness({ env: SANDBOX });
-    expect((await h.client().get('/api/session')).body.data.app).toMatchObject({ gateway_kind: 'sandbox', sandbox_charge_kes: 1, scenarios: [] });
+    expect((await h.client().get('/api/session')).body.data.app).toMatchObject({
+      gateway_kind: 'sandbox',
+      sandbox_charge_kes: 1,
+      scenarios: [],
+    });
   });
 
   it('refuses to send a prompt without the contributor’s acknowledgement, on the server', async () => {
     const h = harness({ env: SANDBOX });
     const d = await makeDrive(h);
-    const r = await h.client().post(`/api/pub/drives/${d.id}/pay`, { checkout_key: key(), phone: newPhone(), amount: 500 });
+    const r = await h
+      .client()
+      .post(`/api/pub/drives/${d.id}/pay`, { checkout_key: key(), phone: newPhone(), amount: 500 });
     expect(r.status).toBe(422);
     expect(r.body.error).toMatchObject({ code: 'ack_required', field: 'sandbox_ack' });
     expect(h.stub.pushes()).toBe(0);
@@ -21,7 +27,9 @@ describe('the sandbox environment', () => {
   it('charges a flat KES 1 whatever was entered, and labels the stand-in', async () => {
     const h = harness({ env: SANDBOX });
     const d = await makeDrive(h);
-    const r = await h.client().post(`/api/pub/drives/${d.id}/pay`, { checkout_key: key(), phone: newPhone(), amount: 2500, sandbox_ack: true });
+    const r = await h
+      .client()
+      .post(`/api/pub/drives/${d.id}/pay`, { checkout_key: key(), phone: newPhone(), amount: 2500, sandbox_ack: true });
     expect(r.status).toBe(201);
     expect(r.body.data).toMatchObject({ amount: 1, list_amount: 2500, test_charge: true });
     expect(h.stub.payments()[0]!.amount).toBe(1);
@@ -45,7 +53,10 @@ describe('the sandbox environment', () => {
     expect(app.gateway_kind).toBe('mock');
     expect(app.scenarios.length).toBeGreaterThan(5);
     const d = await makeDrive(h);
-    expect((await pay(h.client(), d.id, { amount: 2500 })).body.data).toMatchObject({ amount: 2500, test_charge: false });
+    expect((await pay(h.client(), d.id, { amount: 2500 })).body.data).toMatchObject({
+      amount: 2500,
+      test_charge: false,
+    });
   });
 
   it('treats an address it does not know as unknown, and says so', async () => {

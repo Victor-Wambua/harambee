@@ -33,13 +33,15 @@ export function buildApp(deps: Deps) {
     c.header('Referrer-Policy', 'no-referrer');
     c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     if (c.req.path === '/api/health') return next();
-    if (cfg.problems.length > 0) throw new ApiError(503, 'not_configured', 'This deployment is missing required settings.');
+    if (cfg.problems.length > 0)
+      throw new ApiError(503, 'not_configured', 'This deployment is missing required settings.');
     const ip = c.req.header('CF-Connecting-IP') ?? 'local';
     c.set('ipHash', (await sha256Hex(`${cfg.dataSecret}:ip:${ip}`)).slice(0, 32));
     // Cross-site requests are refused outright (the session cookie is also SameSite=Strict).
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
       const origin = c.req.header('Origin');
-      if (origin && origin !== new URL(c.req.url).origin) throw new ApiError(403, 'bad_origin', 'Cross-site request refused.');
+      if (origin && origin !== new URL(c.req.url).origin)
+        throw new ApiError(403, 'bad_origin', 'Cross-site request refused.');
     }
     await next();
   });

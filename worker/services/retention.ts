@@ -17,8 +17,16 @@ export async function runRetention(db: D1Database, now: number): Promise<void> {
   await db.batch([
     db.prepare('DELETE FROM rate_limits WHERE at < ?').bind(now - 24 * HOUR),
     db.prepare('DELETE FROM sessions WHERE expires_at < ? OR revoked_at < ?').bind(now - 24 * HOUR, now - 24 * HOUR),
-    db.prepare(`UPDATE contributions SET phone_enc = NULL WHERE phone_enc IS NOT NULL AND (status NOT IN ('requesting', 'pending') OR created_at < ?)`).bind(now - PHONE_ENC_TTL_MS),
-    db.prepare(`UPDATE contributions SET phone_hash = NULL WHERE phone_hash IS NOT NULL AND status NOT IN ('requesting', 'pending') AND created_at < ?`).bind(now - PHONE_HASH_TTL_MS),
+    db
+      .prepare(
+        `UPDATE contributions SET phone_enc = NULL WHERE phone_enc IS NOT NULL AND (status NOT IN ('requesting', 'pending') OR created_at < ?)`,
+      )
+      .bind(now - PHONE_ENC_TTL_MS),
+    db
+      .prepare(
+        `UPDATE contributions SET phone_hash = NULL WHERE phone_hash IS NOT NULL AND status NOT IN ('requesting', 'pending') AND created_at < ?`,
+      )
+      .bind(now - PHONE_HASH_TTL_MS),
     db
       .prepare(
         `UPDATE contributions SET phone_hash = NULL, phone_masked = NULL

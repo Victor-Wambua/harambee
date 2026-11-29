@@ -28,7 +28,11 @@ describe('signing in', () => {
     const { h, u } = await setup();
     const res = await h.app.request(
       'http://localhost:8790/api/auth/login',
-      { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '100.64.200.1' }, body: JSON.stringify({ user_id: u.id, pin: u.pin }) },
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '100.64.200.1' },
+        body: JSON.stringify({ user_id: u.id, pin: u.pin }),
+      },
       h.env,
     );
     expect(res.status).toBe(200);
@@ -73,7 +77,8 @@ describe('signing in', () => {
   it('refuses an address after too many failed sign-ins, whoever they were for', async () => {
     const { h, u } = await setup();
     const c = h.client('192.0.2.77');
-    for (let i = 0; i < LIMITS.loginFailuresPerAddress.max; i++) await c.post('/api/auth/login', { user_id: `nobody-${i}`, pin: '111222' });
+    for (let i = 0; i < LIMITS.loginFailuresPerAddress.max; i++)
+      await c.post('/api/auth/login', { user_id: `nobody-${i}`, pin: '111222' });
     const r = await c.post('/api/auth/login', { user_id: u.id, pin: u.pin });
     expect(r.status).toBe(429);
     expect(r.body.error.code).toBe('rate_limited');
@@ -93,15 +98,25 @@ describe('signing in', () => {
   it('accepts the published demo PIN only in demo mode, and stores a hash of it', async () => {
     const on = harness();
     expect((await on.client().post('/api/auth/login', { user_id: 'usr_wanjiru', pin: '000000' })).status).toBe(401);
-    expect((await on.client('192.0.2.90').post('/api/auth/login', { user_id: 'usr_wanjiru', pin: '246810' })).status).toBe(200);
-    const row = await env.DB.prepare('SELECT pin_hash, pin_salt, pin_iterations FROM users WHERE id = ?').bind('usr_wanjiru').first<any>();
+    expect(
+      (await on.client('192.0.2.90').post('/api/auth/login', { user_id: 'usr_wanjiru', pin: '246810' })).status,
+    ).toBe(200);
+    const row = await env.DB.prepare('SELECT pin_hash, pin_salt, pin_iterations FROM users WHERE id = ?')
+      .bind('usr_wanjiru')
+      .first<any>();
     expect(row.pin_hash).toBeTruthy();
     expect(row.pin_hash).not.toContain('246810');
     expect(row.pin_iterations).toBe(20000);
-    expect((await on.client().get('/api/session')).body.data.login_users.find((u: any) => u.id === 'usr_wanjiru').demo_pin).toBe('246810');
+    expect(
+      (await on.client().get('/api/session')).body.data.login_users.find((u: any) => u.id === 'usr_wanjiru').demo_pin,
+    ).toBe('246810');
     const off = harness({ env: { DEMO_MODE: 'false' } });
-    expect((await off.client().get('/api/session')).body.data.login_users.every((u: any) => !('demo_pin' in u))).toBe(true);
-    expect((await off.client('192.0.2.91').post('/api/auth/login', { user_id: 'usr_otieno', pin: '135792' })).status).toBe(401);
+    expect((await off.client().get('/api/session')).body.data.login_users.every((u: any) => !('demo_pin' in u))).toBe(
+      true,
+    );
+    expect(
+      (await off.client('192.0.2.91').post('/api/auth/login', { user_id: 'usr_otieno', pin: '135792' })).status,
+    ).toBe(401);
   });
 
   it('lists only people who sit on a committee outside demo mode', async () => {
@@ -111,7 +126,9 @@ describe('signing in', () => {
     const ids = (await off.client().get('/api/session')).body.data.login_users.map((u: any) => u.id);
     expect(ids).toContain(d.users.chair.id);
     expect(ids).not.toContain(loner!.id);
-    expect((await harness().client().get('/api/session')).body.data.login_users.map((u: any) => u.id)).toContain(loner!.id);
+    expect((await harness().client().get('/api/session')).body.data.login_users.map((u: any) => u.id)).toContain(
+      loner!.id,
+    );
   });
 });
 
@@ -137,7 +154,11 @@ describe('sessions', () => {
     const { h, u } = await setup();
     const [a, b, c2] = await createUsers(3);
     const c = await signedIn(h, u);
-    const body = { client_key: 'k'.repeat(20), ...DRIVE_BODY, committee: { chair: u.id, treasurer: a!.id, secretary: b!.id, signatory: c2!.id } };
+    const body = {
+      client_key: 'k'.repeat(20),
+      ...DRIVE_BODY,
+      committee: { chair: u.id, treasurer: a!.id, secretary: b!.id, signatory: c2!.id },
+    };
     const good = c.csrf;
     c.csrf = '';
     expect((await c.post('/api/drives', body)).body.error.code).toBe('csrf');
@@ -153,7 +174,10 @@ describe('sessions', () => {
   it('refuses a cross-site request on the public routes as well', async () => {
     const { h } = await setup();
     const d = await makeDrive(h);
-    expect((await h.client().post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' }, { Origin: 'https://evil.example' })).status).toBe(403);
+    expect(
+      (await h.client().post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' }, { Origin: 'https://evil.example' }))
+        .status,
+    ).toBe(403);
   });
 
   it('locks after inactivity, unlocks with the PIN, and a lockout there ends the session', async () => {
@@ -213,9 +237,30 @@ describe('sessions', () => {
   });
 
   it('treats a blank or whitespace-only secret as not configured, and trims a pasted newline', async () => {
-    for (const blank of ['', '   ', '\n']) expect((await harness({ env: { GATEWAY_SECRET_KEY: blank } }).client().get('/api/session')).status, JSON.stringify(blank)).toBe(503);
-    for (const malformed of ['two words here', 'line one\nline two', 'x'.repeat(201)]) expect((await harness({ env: { GATEWAY_SECRET_KEY: malformed } }).client().get('/api/session')).status).toBe(503);
-    expect((await harness({ env: { GATEWAY_SECRET_KEY: 'sk_test_fake_gateway_key\n' } }).client().get('/api/session')).status).toBe(200);
+    for (const blank of ['', '   ', '\n'])
+      expect(
+        (
+          await harness({ env: { GATEWAY_SECRET_KEY: blank } })
+            .client()
+            .get('/api/session')
+        ).status,
+        JSON.stringify(blank),
+      ).toBe(503);
+    for (const malformed of ['two words here', 'line one\nline two', 'x'.repeat(201)])
+      expect(
+        (
+          await harness({ env: { GATEWAY_SECRET_KEY: malformed } })
+            .client()
+            .get('/api/session')
+        ).status,
+      ).toBe(503);
+    expect(
+      (
+        await harness({ env: { GATEWAY_SECRET_KEY: 'sk_test_fake_gateway_key\n' } })
+          .client()
+          .get('/api/session')
+      ).status,
+    ).toBe(200);
   });
 });
 
@@ -235,9 +280,24 @@ describe('roles are checked on the server', () => {
     const h = harness();
     const d = await makeDrive(h);
     const table: [string, string, unknown, Record<string, number>][] = [
-      ['POST', `/api/d/${d.id}/cash`, { amount: 100, given_by: 'X', counted_by: d.members.secretary }, { chair: 403, treasurer: 201, secretary: 403, signatory: 403 }],
-      ['POST', `/api/d/${d.id}/spend`, { amount: 100, payee: 'Pp', purpose: 'Purpose', evidence_ref: 'R1' }, { chair: 403, treasurer: 422, secretary: 403, signatory: 403 }],
-      ['POST', `/api/d/${d.id}/closure`, { disposition: 'returned' }, { chair: 201, treasurer: 403, secretary: 403, signatory: 403 }],
+      [
+        'POST',
+        `/api/d/${d.id}/cash`,
+        { amount: 100, given_by: 'X', counted_by: d.members.secretary },
+        { chair: 403, treasurer: 201, secretary: 403, signatory: 403 },
+      ],
+      [
+        'POST',
+        `/api/d/${d.id}/spend`,
+        { amount: 100, payee: 'Pp', purpose: 'Purpose', evidence_ref: 'R1' },
+        { chair: 403, treasurer: 422, secretary: 403, signatory: 403 },
+      ],
+      [
+        'POST',
+        `/api/d/${d.id}/closure`,
+        { disposition: 'returned' },
+        { chair: 201, treasurer: 403, secretary: 403, signatory: 403 },
+      ],
     ];
     for (const [m, p, body, expected] of table)
       for (const role of ['chair', 'treasurer', 'secretary', 'signatory'] as const) {

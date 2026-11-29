@@ -18,11 +18,28 @@ import { nairobiDate } from '../../shared/time';
 import { cleanName } from '../domain/drive-rules';
 import { base32, codeFromProof, isSignedId, newSignedId, receiptProof } from '../domain/ids';
 import { daysLeft } from '../domain/ledger';
-import { acceptsPatch, mergeFlags, OPEN, parseFlags, patchFromResponse, type PaymentPatch, type PaymentStatus } from '../domain/payment-state';
+import {
+  acceptsPatch,
+  mergeFlags,
+  OPEN,
+  parseFlags,
+  patchFromResponse,
+  type PaymentPatch,
+  type PaymentStatus,
+} from '../domain/payment-state';
 import type { Config } from '../env';
 import { MOCK_SCENARIOS, STUB_ONLY_SCENARIOS, type GatewayClient, type GatewayResponse } from '../gateway/types';
 import { auditStmt } from '../lib/audit';
-import { canonicalJson, decryptText, encryptText, hashPhone, hmacHex, randomBytes, randomId, sha256Hex } from '../lib/crypto';
+import {
+  canonicalJson,
+  decryptText,
+  encryptText,
+  hashPhone,
+  hmacHex,
+  randomBytes,
+  randomId,
+  sha256Hex,
+} from '../lib/crypto';
 import { dbRule } from '../lib/dberr';
 import { ApiError } from '../lib/http';
 import { countSince, hitStmt, LIMITS } from '../lib/ratelimit';
@@ -117,8 +134,13 @@ export interface StartInput {
 const newReference = (): string => `HB${base32(randomBytes(7), 10).toUpperCase()}`;
 
 export function refuseIntake(reason: string | null): ApiError {
-  if (reason === 'closed') return new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes payments.');
-  return new ApiError(409, 'drive_held', 'This drive is paused while it is checked. It is not taking pledges or payments.');
+  if (reason === 'closed')
+    return new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes payments.');
+  return new ApiError(
+    409,
+    'drive_held',
+    'This drive is paused while it is checked. It is not taking pledges or payments.',
+  );
 }
 
 /** A short keyed code that stands for "the same contributor" in the public ledger, with no phone digits in it. */
@@ -127,12 +149,22 @@ export async function contributorCode(dataSecret: string, driveId: string, phone
 }
 
 /** Starts a payment for a drive. Returns the stored contribution and whether this call created it. */
-export async function startContribution(ctx: PayCtx, drive: DriveRow, input: StartInput): Promise<{ contribution: ContributionRow; created: boolean }> {
+export async function startContribution(
+  ctx: PayCtx,
+  drive: DriveRow,
+  input: StartInput,
+): Promise<{ contribution: ContributionRow; created: boolean }> {
   const { db, cfg } = ctx;
   const sandbox = cfg.gatewayKind === 'sandbox';
 
   const phone = typeof input.phone === 'string' ? normalisePhone(input.phone) : null;
-  if (!phone) throw new ApiError(422, 'validation_error', 'Enter a Safaricom number: 07XXXXXXXX, 01XXXXXXXX or 2547XXXXXXXX.', 'phone');
+  if (!phone)
+    throw new ApiError(
+      422,
+      'validation_error',
+      'Enter a Safaricom number: 07XXXXXXXX, 01XXXXXXXX or 2547XXXXXXXX.',
+      'phone',
+    );
   const asked = checkWholeKes(input.amount, 1, GATEWAY_MAX_KES);
   if (!asked.ok) {
     const message =
@@ -156,24 +188,37 @@ export async function startContribution(ctx: PayCtx, drive: DriveRow, input: Sta
 
   const name = cleanName(input.name);
   const showName = input.show_name === true;
-  if (showName && !name) throw new ApiError(422, 'validation_error', 'Enter a name to show it, or choose Anonymous.', 'name');
+  if (showName && !name)
+    throw new ApiError(422, 'validation_error', 'Enter a name to show it, or choose Anonymous.', 'name');
 
   let pledgeId: string | null = null;
   if (input.pledge_id !== undefined && input.pledge_id !== null && input.pledge_id !== '') {
     const pid = input.pledge_id;
-    const p = typeof pid === 'string' && (await isSignedId(cfg.signingSecret, 'pledge', pid)) ? await getPledge(db, pid) : null;
-    if (!p || p.drive_id !== drive.id || p.status !== 'active') throw new ApiError(422, 'validation_error', 'That pledge was not found on this drive.', 'pledge_id');
+    const p =
+      typeof pid === 'string' && (await isSignedId(cfg.signingSecret, 'pledge', pid)) ? await getPledge(db, pid) : null;
+    if (!p || p.drive_id !== drive.id || p.status !== 'active')
+      throw new ApiError(422, 'validation_error', 'That pledge was not found on this drive.', 'pledge_id');
     pledgeId = p.id;
   }
 
   const phoneHash = await hashPhone(cfg.dataSecret, phone);
-  const requestHash = await sha256Hex(canonicalJson({ charge, list: asked.amount, phoneHash, scenario, pledgeId, name, showName }));
+  const requestHash = await sha256Hex(
+    canonicalJson({ charge, list: asked.amount, phoneHash, scenario, pledgeId, name, showName }),
+  );
 
-  const existing = await db.prepare('SELECT * FROM contributions WHERE drive_id = ? AND checkout_key = ?').bind(drive.id, input.checkout_key).first<ContributionRow>();
+  const existing = await db
+    .prepare('SELECT * FROM contributions WHERE drive_id = ? AND checkout_key = ?')
+    .bind(drive.id, input.checkout_key)
+    .first<ContributionRow>();
   if (existing) return replay(ctx, existing, requestHash);
 
   if (sandbox && input.sandbox_ack !== true)
-    throw new ApiError(422, 'ack_required', 'Confirm that you understand this sends a real prompt before continuing.', 'sandbox_ack');
+    throw new ApiError(
+      422,
+      'ack_required',
+      'Confirm that you understand this sends a real prompt before continuing.',
+      'sandbox_ack',
+    );
 
   const now = ctx.now();
   const fresh = (await getDrive(db, drive.id)) ?? drive;
@@ -198,26 +243,60 @@ export async function startContribution(ctx: PayCtx, drive: DriveRow, input: Sta
            WHERE NOT EXISTS
              (SELECT 1 FROM contributions o WHERE o.drive_id = ? AND o.phone_hash = ? AND o.status IN ('requesting', 'pending'))`,
         )
-        .bind(id, drive.id, pledgeId, newReference(), input.checkout_key, requestHash, idemKey, charge, asked.amount, name, showName ? 1 : 0, code, phoneHash, maskPhone(phone), phoneEnc, scenario, now, now, drive.id, phoneHash),
+        .bind(
+          id,
+          drive.id,
+          pledgeId,
+          newReference(),
+          input.checkout_key,
+          requestHash,
+          idemKey,
+          charge,
+          asked.amount,
+          name,
+          showName ? 1 : 0,
+          code,
+          phoneHash,
+          maskPhone(phone),
+          phoneEnc,
+          scenario,
+          now,
+          now,
+          drive.id,
+          phoneHash,
+        ),
       hitStmt(db, `pay-address:${ctx.ipHash}`, now),
       hitStmt(db, `pay-drive:${drive.id}`, now),
       hitStmt(db, `pay-phone:${phoneHash}`, now),
       auditStmt(
         db,
         now,
-        { driveId: drive.id, actorId: null, action: 'contribution_created', subject: id, detail: { amount: charge, ...(pledgeId ? { pledge: pledgeId } : {}), ...(scenario ? { scenario } : {}) }, ipHash: ctx.ipHash },
+        {
+          driveId: drive.id,
+          actorId: null,
+          action: 'contribution_created',
+          subject: id,
+          detail: { amount: charge, ...(pledgeId ? { pledge: pledgeId } : {}), ...(scenario ? { scenario } : {}) },
+          ipHash: ctx.ipHash,
+        },
         { sql: 'EXISTS (SELECT 1 FROM contributions WHERE id = ?)', args: [id] },
       ),
     ]);
   } catch (e) {
     // Lost a race with the same checkout key: the other request's payment stands.
-    const raced = await db.prepare('SELECT * FROM contributions WHERE drive_id = ? AND checkout_key = ?').bind(drive.id, input.checkout_key).first<ContributionRow>();
+    const raced = await db
+      .prepare('SELECT * FROM contributions WHERE drive_id = ? AND checkout_key = ?')
+      .bind(drive.id, input.checkout_key)
+      .first<ContributionRow>();
     if (raced) return replay(ctx, raced, requestHash);
     if (dbRule(e) === 'drive_closed') throw refuseIntake('closed');
     throw e;
   }
   if ((results[0]?.meta.changes ?? 0) === 0) {
-    const raced = await db.prepare('SELECT * FROM contributions WHERE drive_id = ? AND checkout_key = ?').bind(drive.id, input.checkout_key).first<ContributionRow>();
+    const raced = await db
+      .prepare('SELECT * FROM contributions WHERE drive_id = ? AND checkout_key = ?')
+      .bind(drive.id, input.checkout_key)
+      .first<ContributionRow>();
     if (raced) return replay(ctx, raced, requestHash);
     throw new ApiError(409, 'payment_open', 'A payment request from this number is already waiting on your phone.');
   }
@@ -226,9 +305,17 @@ export async function startContribution(ctx: PayCtx, drive: DriveRow, input: Sta
   return { contribution: (await getContribution(db, id))!, created: true };
 }
 
-async function replay(ctx: PayCtx, c: ContributionRow, requestHash: string): Promise<{ contribution: ContributionRow; created: boolean }> {
+async function replay(
+  ctx: PayCtx,
+  c: ContributionRow,
+  requestHash: string,
+): Promise<{ contribution: ContributionRow; created: boolean }> {
   if (c.request_hash !== requestHash)
-    throw new ApiError(409, 'idempotency_conflict', 'This payment was already started with a different number or amount. Start again.');
+    throw new ApiError(
+      409,
+      'idempotency_conflict',
+      'This payment was already started with a different number or amount. Start again.',
+    );
   return { contribution: await progressContribution(ctx, c), created: false };
 }
 
@@ -236,18 +323,39 @@ async function assertPaymentRate(ctx: PayCtx, driveId: string, phoneHash: string
   const now = ctx.now();
   const checks: [string, { max: number; windowMs: number }, string][] = [
     [`pay-drive:${driveId}`, LIMITS.paymentsPerDrive, 'Too many payment attempts on this drive. Wait a few minutes.'],
-    [`pay-phone:${phoneHash}`, LIMITS.paymentsPerPhone, 'Too many payment requests to this number. Wait a few minutes.'],
-    [`pay-address:${ctx.ipHash}`, LIMITS.paymentsPerAddress, 'Too many payment attempts from this connection. Wait a few minutes.'],
+    [
+      `pay-phone:${phoneHash}`,
+      LIMITS.paymentsPerPhone,
+      'Too many payment requests to this number. Wait a few minutes.',
+    ],
+    [
+      `pay-address:${ctx.ipHash}`,
+      LIMITS.paymentsPerAddress,
+      'Too many payment attempts from this connection. Wait a few minutes.',
+    ],
   ];
   const counts = await Promise.all(checks.map(([bucket, l]) => countSince(ctx.db, bucket, now - l.windowMs)));
   for (const [i, [, l, message]] of checks.entries()) {
     const c = counts[i]!;
-    if (c.count >= l.max) throw new ApiError(429, 'rate_limited', message, undefined, Math.max(1, Math.ceil(((c.oldest ?? now) + l.windowMs - now) / 1000)));
+    if (c.count >= l.max)
+      throw new ApiError(
+        429,
+        'rate_limited',
+        message,
+        undefined,
+        Math.max(1, Math.ceil(((c.oldest ?? now) + l.windowMs - now) / 1000)),
+      );
   }
 }
 
 function createBody(c: ContributionRow, phone: string, description: string) {
-  return { amount: c.amount, phone, reference: c.reference, description, ...(c.scenario ? { scenario: c.scenario } : {}) };
+  return {
+    amount: c.amount,
+    phone,
+    reference: c.reference,
+    description,
+    ...(c.scenario ? { scenario: c.scenario } : {}),
+  };
 }
 
 /** The gateway's `description` for a prompt: the drive's title, so the person sees what they are giving to. */
@@ -266,7 +374,10 @@ async function sendCreate(ctx: PayCtx, c: ContributionRow, phone: string): Promi
 
 /** Records that a create request got no clear answer, for the back-off. The outcome is unknown, never a failure. */
 async function noteUnclearAnswer(ctx: PayCtx, id: string): Promise<void> {
-  await ctx.db.prepare('UPDATE contributions SET send_failures = send_failures + 1, last_checked_at = ? WHERE id = ?').bind(ctx.now(), id).run();
+  await ctx.db
+    .prepare('UPDATE contributions SET send_failures = send_failures + 1, last_checked_at = ? WHERE id = ?')
+    .bind(ctx.now(), id)
+    .run();
 }
 
 /**
@@ -289,7 +400,18 @@ async function giveUpOnCreate(ctx: PayCtx, c: ContributionRow): Promise<void> {
     auditStmt(
       db,
       now,
-      { driveId: c.drive_id, actorId: null, action: 'contribution_status', subject: c.id, detail: { from: 'requesting', to: 'needs_review', reason: 'gateway_unreachable', unclear_answers: c.send_failures } },
+      {
+        driveId: c.drive_id,
+        actorId: null,
+        action: 'contribution_status',
+        subject: c.id,
+        detail: {
+          from: 'requesting',
+          to: 'needs_review',
+          reason: 'gateway_unreachable',
+          unclear_answers: c.send_failures,
+        },
+      },
       { sql: 'EXISTS (SELECT 1 FROM contributions WHERE id = ? AND apply_token = ?)', args: [c.id, token] },
     ),
   ]);
@@ -341,14 +463,40 @@ async function applyPatch(ctx: PayCtx, id: string, patch: PaymentPatch, tries = 
            version = version + 1, updated_at = ?, apply_token = ?
          WHERE id = ? AND version = ?`,
       )
-      .bind(patch.status, confirming, patch.reason, patch.resultDesc, JSON.stringify(flags), patch.gatewayPaymentId, patch.expiresAt, statusChanged && !open ? 1 : 0, now, open ? 1 : 0, now, token, c.id, c.version),
+      .bind(
+        patch.status,
+        confirming,
+        patch.reason,
+        patch.resultDesc,
+        JSON.stringify(flags),
+        patch.gatewayPaymentId,
+        patch.expiresAt,
+        statusChanged && !open ? 1 : 0,
+        now,
+        open ? 1 : 0,
+        now,
+        token,
+        c.id,
+        c.version,
+      ),
   ];
   if (statusChanged) {
     stmts.push(
       auditStmt(
         db,
         now,
-        { driveId: c.drive_id, actorId: null, action: 'contribution_status', subject: c.id, detail: { from: c.status, to: patch.status, ...(patch.flags.length ? { flags: patch.flags } : {}), ...(patch.reason ? { reason: patch.reason } : {}) } },
+        {
+          driveId: c.drive_id,
+          actorId: null,
+          action: 'contribution_status',
+          subject: c.id,
+          detail: {
+            from: c.status,
+            to: patch.status,
+            ...(patch.flags.length ? { flags: patch.flags } : {}),
+            ...(patch.reason ? { reason: patch.reason } : {}),
+          },
+        },
         { sql: APPLIED, args: [c.id, token] },
       ),
     );
@@ -362,12 +510,26 @@ async function applyPatch(ctx: PayCtx, id: string, patch: PaymentPatch, tries = 
  * decided against the drive's state in that same statement; only a posted success gets a receipt. The same M-Pesa
  * receipt can be posted once (unique index): a second payment carrying the same receipt goes to a person.
  */
-async function settleSuccess(ctx: PayCtx, c: ContributionRow, patch: PaymentPatch, flags: string[], token: string, tries: number): Promise<void> {
+async function settleSuccess(
+  ctx: PayCtx,
+  c: ContributionRow,
+  patch: PaymentPatch,
+  flags: string[],
+  token: string,
+  tries: number,
+): Promise<void> {
   const { db, cfg } = ctx;
   const now = ctx.now();
   const receiptId = await newSignedId(cfg.signingSecret, 'receipt');
   const drive = await db.prepare('SELECT title FROM drives WHERE id = ?').bind(c.drive_id).first<{ title: string }>();
-  const proof = await receiptProof(cfg.signingSecret, { id: receiptId, contributionId: c.id, driveId: c.drive_id, amount: c.amount, mpesaReceipt: patch.receipt ?? '', paidAt: now });
+  const proof = await receiptProof(cfg.signingSecret, {
+    id: receiptId,
+    contributionId: c.id,
+    driveId: c.drive_id,
+    amount: c.amount,
+    mpesaReceipt: patch.receipt ?? '',
+    paidAt: now,
+  });
   const counted = 'EXISTS (SELECT 1 FROM contributions WHERE id = ? AND apply_token = ? AND counted = 1)';
   const notCounted = 'EXISTS (SELECT 1 FROM contributions WHERE id = ? AND apply_token = ? AND counted = 0)';
 
@@ -382,9 +544,23 @@ async function settleSuccess(ctx: PayCtx, c: ContributionRow, patch: PaymentPatc
              version = version + 1, updated_at = ?, apply_token = ?
            WHERE id = ? AND version = ? AND status <> 'succeeded'`,
         )
-        .bind(patch.receipt, patch.resultDesc, JSON.stringify(flags), patch.gatewayPaymentId, now, now, token, c.id, c.version),
+        .bind(
+          patch.receipt,
+          patch.resultDesc,
+          JSON.stringify(flags),
+          patch.gatewayPaymentId,
+          now,
+          now,
+          token,
+          c.id,
+          c.version,
+        ),
       // A success that was not posted is flagged for the committee: it arrived after the drive closed.
-      db.prepare(`UPDATE contributions SET flags = json_insert(flags, '$[#]', 'after_close') WHERE id = ? AND apply_token = ? AND counted = 0`).bind(c.id, token),
+      db
+        .prepare(
+          `UPDATE contributions SET flags = json_insert(flags, '$[#]', 'after_close') WHERE id = ? AND apply_token = ? AND counted = 0`,
+        )
+        .bind(c.id, token),
       db
         .prepare(
           `INSERT INTO ledger_entries (drive_id, kind, debit_account, credit_account, amount, source_type, source_id, at)
@@ -399,13 +575,40 @@ async function settleSuccess(ctx: PayCtx, c: ContributionRow, patch: PaymentPatc
            FROM contributions c WHERE c.id = ? AND c.apply_token = ? AND c.counted = 1`,
         )
         .bind(receiptId, codeFromProof(proof), drive?.title ?? '', now, proof, c.id, token),
-      auditStmt(db, now, { driveId: c.drive_id, actorId: null, action: 'contribution_posted', subject: c.id, detail: { amount: c.amount } }, { sql: counted, args: [c.id, token] }),
-      auditStmt(db, now, { driveId: c.drive_id, actorId: null, action: 'contribution_not_posted', subject: c.id, detail: { amount: c.amount, why: 'after_close' } }, { sql: notCounted, args: [c.id, token] }),
+      auditStmt(
+        db,
+        now,
+        {
+          driveId: c.drive_id,
+          actorId: null,
+          action: 'contribution_posted',
+          subject: c.id,
+          detail: { amount: c.amount },
+        },
+        { sql: counted, args: [c.id, token] },
+      ),
+      auditStmt(
+        db,
+        now,
+        {
+          driveId: c.drive_id,
+          actorId: null,
+          action: 'contribution_not_posted',
+          subject: c.id,
+          detail: { amount: c.amount, why: 'after_close' },
+        },
+        { sql: notCounted, args: [c.id, token] },
+      ),
     ]);
   } catch (e) {
     if (dbRule(e) === 'unique' && tries < 2) {
       // The same M-Pesa receipt or gateway payment is already posted for another payment: a person must look.
-      await applyPatch(ctx, c.id, { ...patch, status: 'needs_review', receipt: null, flags: [...patch.flags, 'duplicate_receipt'] }, tries + 1);
+      await applyPatch(
+        ctx,
+        c.id,
+        { ...patch, status: 'needs_review', receipt: null, flags: [...patch.flags, 'duplicate_receipt'] },
+        tries + 1,
+      );
       return;
     }
     throw e;
@@ -417,7 +620,12 @@ async function settleSuccess(ctx: PayCtx, c: ContributionRow, patch: PaymentPatc
  * Brings a contribution up to date with the gateway if it is still open (or timed out recently and a late result may
  * arrive). Called by status polls (at most once a second per payment) and by the cron job.
  */
-export async function progressContribution(ctx: PayCtx, c: ContributionRow, minIntervalMs = POLL_MIN_INTERVAL_MS, opts: { skipBackoff?: boolean } = {}): Promise<ContributionRow> {
+export async function progressContribution(
+  ctx: PayCtx,
+  c: ContributionRow,
+  minIntervalMs = POLL_MIN_INTERVAL_MS,
+  opts: { skipBackoff?: boolean } = {},
+): Promise<ContributionRow> {
   const open = c.status === 'requesting' || c.status === 'pending';
   const lateCheck = c.status === 'timed_out' && ctx.now() - (c.settled_at ?? 0) < LATE_WATCH_MS;
   if (!open && !lateCheck) return c;
@@ -433,7 +641,9 @@ export async function progressContribution(ctx: PayCtx, c: ContributionRow, minI
   }
   // Claim the check so concurrent polls do not all call the gateway.
   const claim = await ctx.db
-    .prepare('UPDATE contributions SET last_checked_at = ? WHERE id = ? AND last_checked_at = ? AND ? - last_checked_at >= ?')
+    .prepare(
+      'UPDATE contributions SET last_checked_at = ? WHERE id = ? AND last_checked_at = ? AND ? - last_checked_at >= ?',
+    )
     .bind(now, c.id, c.last_checked_at, now, waitMs)
     .run();
   if (claim.meta.changes === 0) return (await getContribution(ctx.db, c.id)) ?? c;
@@ -443,7 +653,10 @@ export async function progressContribution(ctx: PayCtx, c: ContributionRow, minI
     // existing payment if it made one, and creates it otherwise. Never a second prompt.
     if (!c.phone_enc) return c;
     const phone = await decryptText(ctx.cfg.dataSecret, c.phone_enc, `con:${c.id}`);
-    const res = await ctx.gateway.createPayment(createBody(c, phone, await describe(ctx, c.drive_id)), c.idempotency_key);
+    const res = await ctx.gateway.createPayment(
+      createBody(c, phone, await describe(ctx, c.drive_id)),
+      c.idempotency_key,
+    );
     // A 429 on a re-send says nothing about the original request, which may have created the payment.
     if (res.kind === 'rate_limited') return c;
     if (res.kind === 'unavailable') await noteUnclearAnswer(ctx, c.id);
@@ -451,7 +664,10 @@ export async function progressContribution(ctx: PayCtx, c: ContributionRow, minI
     return (await getContribution(ctx.db, c.id)) ?? c;
   }
   const pastDeadline = c.expires_at !== null && now > c.expires_at + REFRESH_AFTER_DEADLINE_MS;
-  const res = c.status === 'pending' && pastDeadline ? await ctx.gateway.refreshPayment(c.gateway_payment_id!) : await ctx.gateway.getPayment(c.gateway_payment_id!);
+  const res =
+    c.status === 'pending' && pastDeadline
+      ? await ctx.gateway.refreshPayment(c.gateway_payment_id!)
+      : await ctx.gateway.getPayment(c.gateway_payment_id!);
   if (res.kind === 'rate_limited' || res.kind === 'rejected') return c; // keep the last known state
   await applyResponse(ctx, c.id, res);
   return (await getContribution(ctx.db, c.id)) ?? c;
@@ -472,22 +688,33 @@ export type Resolution = 'recorded' | 'not_received' | 'acknowledged';
  *  - needs_review, `not_received`: nothing arrived; the note is kept.
  *  - succeeded but not posted (arrived after the drive closed), `acknowledged`: the committee has seen it.
  */
-export async function resolveContribution(ctx: PayCtx, member: MemberRow, drive: DriveRow, c: ContributionRow, resolution: Resolution, note: string): Promise<ContributionRow> {
+export async function resolveContribution(
+  ctx: PayCtx,
+  member: MemberRow,
+  drive: DriveRow,
+  c: ContributionRow,
+  resolution: Resolution,
+  note: string,
+): Promise<ContributionRow> {
   const { db } = ctx;
   const now = ctx.now();
   const needsReview = c.status === 'needs_review';
   const afterClose = c.status === 'succeeded' && c.counted === 0;
-  if (member.role !== 'treasurer') throw new ApiError(403, 'forbidden', 'Only the treasurer can deal with a payment under review.');
+  if (member.role !== 'treasurer')
+    throw new ApiError(403, 'forbidden', 'Only the treasurer can deal with a payment under review.');
   if (c.resolution !== null) throw new ApiError(409, 'already_resolved', 'This payment has already been dealt with.');
   if (!(needsReview || afterClose)) throw new ApiError(409, 'not_resolvable', 'This payment does not need a decision.');
   if ((needsReview && resolution === 'acknowledged') || (afterClose && resolution !== 'acknowledged'))
     throw new ApiError(422, 'validation_error', 'That decision does not fit this payment.', 'resolution');
-  if (resolution === 'recorded' && drive.status !== 'open') throw new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes entries.');
+  if (resolution === 'recorded' && drive.status !== 'open')
+    throw new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes entries.');
 
   const resolved = 'EXISTS (SELECT 1 FROM contributions WHERE id = ? AND resolution = ? AND resolved_at = ?)';
   const stmts: D1PreparedStatement[] = [
     db
-      .prepare(`UPDATE contributions SET resolution = ?, resolution_note = ?, resolved_by = ?, resolved_at = ?, updated_at = ?, version = version + 1 WHERE id = ? AND resolution IS NULL`)
+      .prepare(
+        `UPDATE contributions SET resolution = ?, resolution_note = ?, resolved_by = ?, resolved_at = ?, updated_at = ?, version = version + 1 WHERE id = ? AND resolution IS NULL`,
+      )
       .bind(resolution, note, member.id, now, now, c.id),
   ];
   if (resolution === 'recorded') {
@@ -499,26 +726,50 @@ export async function resolveContribution(ctx: PayCtx, member: MemberRow, drive:
            SELECT ?, c.drive_id, c.amount, COALESCE(c.name, 'Anonymous'), c.show_name, c.pledge_id, c.id, ?, ?, ?, 'proposed', ?, ?
            FROM contributions c WHERE c.id = ? AND c.resolution = 'recorded' AND c.resolved_at = ?`,
         )
-        .bind(randomId('csh', 12), member.id, member.id, `M-Pesa payment under review: ${note}`.slice(0, 120), `from-${c.id}`, now, c.id, now),
+        .bind(
+          randomId('csh', 12),
+          member.id,
+          member.id,
+          `M-Pesa payment under review: ${note}`.slice(0, 120),
+          `from-${c.id}`,
+          now,
+          c.id,
+          now,
+        ),
     );
   }
   stmts.push(
-    auditStmt(db, now, { driveId: c.drive_id, actorId: member.user_id, action: 'contribution_resolved', subject: c.id, detail: { resolution, status: c.status, amount: c.amount }, ipHash: ctx.ipHash }, { sql: resolved, args: [c.id, resolution, now] }),
+    auditStmt(
+      db,
+      now,
+      {
+        driveId: c.drive_id,
+        actorId: member.user_id,
+        action: 'contribution_resolved',
+        subject: c.id,
+        detail: { resolution, status: c.status, amount: c.amount },
+        ipHash: ctx.ipHash,
+      },
+      { sql: resolved, args: [c.id, resolution, now] },
+    ),
   );
   let results: D1Result[];
   try {
     results = await db.batch(stmts);
   } catch (e) {
-    if (dbRule(e) === 'drive_closed') throw new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes entries.');
+    if (dbRule(e) === 'drive_closed')
+      throw new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes entries.');
     throw e;
   }
-  if ((results[0]?.meta.changes ?? 0) === 0) throw new ApiError(409, 'already_resolved', 'This payment has already been dealt with.');
+  if ((results[0]?.meta.changes ?? 0) === 0)
+    throw new ApiError(409, 'already_resolved', 'This payment has already been dealt with.');
   return (await getContribution(db, c.id))!;
 }
 
 /** Validates the note a person must give with a decision. */
 export function checkNote(raw: unknown): string {
   const t = typeof raw === 'string' ? raw.trim() : '';
-  if (t.length < 3 || t.length > 100) throw new ApiError(422, 'validation_error', 'Add a short note (3 to 100 characters).', 'note');
+  if (t.length < 3 || t.length > 100)
+    throw new ApiError(422, 'validation_error', 'Add a short note (3 to 100 characters).', 'note');
   return t;
 }

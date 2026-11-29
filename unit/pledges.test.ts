@@ -18,7 +18,10 @@ const pledgesArb = fc
 const paymentsArb = (n: number) =>
   fc.array(
     fc.record({
-      pledgeId: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: Math.max(0, n) + 1 }).map((i) => `p${i}`)),
+      pledgeId: fc.oneof(
+        fc.constant(null),
+        fc.integer({ min: 0, max: Math.max(0, n) + 1 }).map((i) => `p${i}`),
+      ),
       amount: fc.integer({ min: 1, max: 150_000 }),
     }),
     { maxLength: 40 },
@@ -27,24 +30,30 @@ const paymentsArb = (n: number) =>
 describe('pledge fulfilment (properties)', () => {
   it('fulfilment is never negative and never more than the pledge', () => {
     fc.assert(
-      fc.property(pledgesArb.chain((p) => paymentsArb(p.length).map((pay) => ({ p, pay }))), ({ p, pay }) => {
-        for (const v of allocate(p, pay, TODAY).pledges) {
-          expect(v.fulfilled).toBeGreaterThanOrEqual(0);
-          expect(v.fulfilled).toBeLessThanOrEqual(v.amount);
-          expect(v.remaining).toBeGreaterThanOrEqual(0);
-          expect(v.remaining).toBeLessThanOrEqual(v.amount);
-        }
-      }),
+      fc.property(
+        pledgesArb.chain((p) => paymentsArb(p.length).map((pay) => ({ p, pay }))),
+        ({ p, pay }) => {
+          for (const v of allocate(p, pay, TODAY).pledges) {
+            expect(v.fulfilled).toBeGreaterThanOrEqual(0);
+            expect(v.fulfilled).toBeLessThanOrEqual(v.amount);
+            expect(v.remaining).toBeGreaterThanOrEqual(0);
+            expect(v.remaining).toBeLessThanOrEqual(v.amount);
+          }
+        },
+      ),
     );
   });
 
   it('every shilling paid is fulfilment or a gift: nothing is lost or invented', () => {
     fc.assert(
-      fc.property(pledgesArb.chain((p) => paymentsArb(p.length).map((pay) => ({ p, pay }))), ({ p, pay }) => {
-        const { pledges, totals } = allocate(p, pay, TODAY);
-        expect(totals.fulfilled + totals.gifts).toBe(pay.reduce((a, x) => a + x.amount, 0));
-        for (const v of pledges) expect(v.fulfilled + v.gift).toBe(v.paid);
-      }),
+      fc.property(
+        pledgesArb.chain((p) => paymentsArb(p.length).map((pay) => ({ p, pay }))),
+        ({ p, pay }) => {
+          const { pledges, totals } = allocate(p, pay, TODAY);
+          expect(totals.fulfilled + totals.gifts).toBe(pay.reduce((a, x) => a + x.amount, 0));
+          for (const v of pledges) expect(v.fulfilled + v.gift).toBe(v.paid);
+        },
+      ),
     );
   });
 
@@ -64,7 +73,14 @@ describe('pledge fulfilment (properties)', () => {
       { id: 'a', amount: 2000, promiseDate: '2026-12-20', status: 'active' },
       { id: 'b', amount: 500, promiseDate: '2026-12-20', status: 'withdrawn' },
     ];
-    const { pledges, totals } = allocate(ps, [{ pledgeId: 'a', amount: 1000 }, { pledgeId: 'b', amount: 200 }], TODAY);
+    const { pledges, totals } = allocate(
+      ps,
+      [
+        { pledgeId: 'a', amount: 1000 },
+        { pledgeId: 'b', amount: 200 },
+      ],
+      TODAY,
+    );
     expect(pledges[0]).toMatchObject({ state: 'partly', remaining: 1000 });
     expect(pledges[1]).toMatchObject({ state: 'withdrawn', remaining: 0, fulfilled: 200 });
     expect(totals.pledged).toBe(2000);
@@ -72,7 +88,14 @@ describe('pledge fulfilment (properties)', () => {
   });
 
   it('a payment linked to an unknown pledge is a gift, not lost', () => {
-    const { totals } = allocate([], [{ pledgeId: 'ghost', amount: 300 }, { pledgeId: null, amount: 50 }], TODAY);
+    const { totals } = allocate(
+      [],
+      [
+        { pledgeId: 'ghost', amount: 300 },
+        { pledgeId: null, amount: 50 },
+      ],
+      TODAY,
+    );
     expect(totals.gifts).toBe(350);
   });
 

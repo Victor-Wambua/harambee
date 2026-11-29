@@ -40,7 +40,13 @@ export function contributionView(
   c: ContributionRow,
   extra: { cfg: Config; drive: { id: string; title: string; status: string }; receiptId: string | null; now: number },
 ): ContributionView {
-  const stage = buyerStage({ status: c.status, confirming: c.confirming === 1, counted: c.counted === 1, send_failures: c.send_failures, resolution: c.resolution });
+  const stage = buyerStage({
+    status: c.status,
+    confirming: c.confirming === 1,
+    counted: c.counted === 1,
+    send_failures: c.send_failures,
+    resolution: c.resolution,
+  });
   return {
     id: c.id,
     stage,

@@ -3,7 +3,19 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Role } from '../worker/domain/approval';
 import { booksBalance, totals, type LedgerEntry } from '../worker/domain/ledger';
-import { decideCash, decideSpend, harness, ledgerOf, makeDrive, paid, pledge, proposeSpend, recordCash, type Harness, type TestDrive } from './helpers';
+import {
+  decideCash,
+  decideSpend,
+  harness,
+  ledgerOf,
+  makeDrive,
+  paid,
+  pledge,
+  proposeSpend,
+  recordCash,
+  type Harness,
+  type TestDrive,
+} from './helpers';
 
 /**
  * Model-based property test: random sequences of real API calls against the real database, with the invariants checked
@@ -21,12 +33,20 @@ const cmd: fc.Arbitrary<Cmd> = fc.oneof(
   fc.record({ t: fc.constant('cash' as const), amount: fc.integer({ min: 1, max: 5000 }), decider: role, decision }),
   fc.record({ t: fc.constant('mpesa' as const), amount: fc.integer({ min: 1, max: 3000 }) }),
   fc.record({ t: fc.constant('spend' as const), amount: fc.integer({ min: 1, max: 6000 }), decider: role, decision }),
-  fc.record({ t: fc.constant('pledge' as const), amount: fc.integer({ min: 100, max: 4000 }), pay: fc.integer({ min: 1, max: 4000 }) }),
+  fc.record({
+    t: fc.constant('pledge' as const),
+    amount: fc.integer({ min: 100, max: 4000 }),
+    pay: fc.integer({ min: 1, max: 4000 }),
+  }),
 );
 
 async function checkInvariants(h: Harness, d: TestDrive) {
   const l = await ledgerOf(h, d.id);
-  const rows = await env.DB.prepare(`SELECT id, kind, debit_account AS debit, credit_account AS credit, amount, at FROM ledger_entries WHERE drive_id = ? ORDER BY id`).bind(d.id).all<LedgerEntry>();
+  const rows = await env.DB.prepare(
+    `SELECT id, kind, debit_account AS debit, credit_account AS credit, amount, at FROM ledger_entries WHERE drive_id = ? ORDER BY id`,
+  )
+    .bind(d.id)
+    .all<LedgerEntry>();
   const t = totals(rows.results);
   // Figures shown publicly are the pure functions of the entries.
   expect(l.totals.raised).toBe(t.raised);
@@ -45,7 +65,9 @@ async function checkInvariants(h: Harness, d: TestDrive) {
      LEFT JOIN approvals a ON a.subject_id = l.source_id AND a.decision = 'approve'
      WHERE l.drive_id = ? AND l.source_type IN ('cash', 'disbursement')
        AND (a.id IS NULL OR a.approver_member_id = COALESCE(c.recorded_by, s.proposed_by) OR a.approver_member_id = COALESCE(c.counted_by, ''))`,
-  ).bind(d.id).first<{ n: number }>();
+  )
+    .bind(d.id)
+    .first<{ n: number }>();
   expect(bad!.n).toBe(0);
   // Pledges: fulfilment never exceeds a pledge, and everything paid is fulfilment or a gift.
   const desk = (await (await d.as('treasurer')).get(`/api/d/${d.id}/desk`)).body.data;
@@ -55,7 +77,9 @@ async function checkInvariants(h: Harness, d: TestDrive) {
   }
   const counted = await env.DB.prepare(
     `SELECT (SELECT COALESCE(SUM(amount), 0) FROM contributions WHERE drive_id = ?1 AND counted = 1) + (SELECT COALESCE(SUM(amount), 0) FROM cash_entries WHERE drive_id = ?1 AND status = 'approved') AS total`,
-  ).bind(d.id).first<{ total: number }>();
+  )
+    .bind(d.id)
+    .first<{ total: number }>();
   expect(counted!.total).toBe(l.totals.raised);
   expect(desk.money.raised).toBe(l.totals.raised);
 }
@@ -99,7 +123,9 @@ describe('random sequences (model-based)', () => {
     const d = await makeDrive(h);
     const r = await recordCash(await d.as('treasurer'), d, { amount: 10 });
     await decideCash(await d.as('chair'), d, r.body.data.id);
-    const row = await env.DB.prepare('SELECT at FROM ledger_entries WHERE drive_id = ?').bind(d.id).first<{ at: number }>();
+    const row = await env.DB.prepare('SELECT at FROM ledger_entries WHERE drive_id = ?')
+      .bind(d.id)
+      .first<{ at: number }>();
     expect(row!.at).toBe(h.clock.now);
   });
 });

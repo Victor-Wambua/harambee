@@ -216,7 +216,13 @@ export async function createUsers(n: number): Promise<TestUser[]> {
     const tag = `${Date.now().toString(36)}${userSeq}${Math.random().toString(36).slice(2, 6)}`;
     const u = { id: `usr_t${tag}`, pin: '482913', name: `Tester ${tag}`.slice(0, 40) };
     const h = await hashPin(env.PIN_PEPPER!, u.pin, 1000); // fewer iterations keep the suite fast; verify reads the stored count
-    stmts.push(db.prepare('INSERT INTO users (id, name, pin_hash, pin_salt, pin_iterations, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(u.id, u.name, h.hash, h.salt, h.iterations, NOON));
+    stmts.push(
+      db
+        .prepare(
+          'INSERT INTO users (id, name, pin_hash, pin_salt, pin_iterations, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        )
+        .bind(u.id, u.name, h.hash, h.salt, h.iterations, NOON),
+    );
     out.push(u);
   }
   await db.batch(stmts);
@@ -267,7 +273,9 @@ export async function makeDrive(h: Harness, over: Record<string, unknown> = {}):
     }
     return c;
   };
-  const r = await (await as('chair')).post('/api/drives', {
+  const r = await (
+    await as('chair')
+  ).post('/api/drives', {
     client_key: key(),
     ...DRIVE_BODY,
     committee: { chair: chair!.id, treasurer: treasurer!.id, secretary: secretary!.id, signatory: signatory!.id },
@@ -275,7 +283,9 @@ export async function makeDrive(h: Harness, over: Record<string, unknown> = {}):
   });
   if (r.status !== 201) throw new Error(`makeDrive: ${r.status} ${JSON.stringify(r.body)}`);
   const id = r.body.data.id as string;
-  const rows = await env.DB.prepare('SELECT id, role FROM committee_members WHERE drive_id = ?').bind(id).all<{ id: string; role: Role }>();
+  const rows = await env.DB.prepare('SELECT id, role FROM committee_members WHERE drive_id = ?')
+    .bind(id)
+    .all<{ id: string; role: Role }>();
   const members = Object.fromEntries(rows.results.map((m) => [m.role, m.id])) as Record<Role, string>;
   return { id, users, members, as };
 }
@@ -289,12 +299,25 @@ export function newPhone(): string {
 
 /** A contributor starts a payment. Returns the raw response so tests can look at refusals too. */
 export function pay(buyer: Client, driveId: string, over: Record<string, unknown> = {}) {
-  return buyer.post(`/api/pub/drives/${driveId}/pay`, { checkout_key: key(), phone: newPhone(), amount: 500, scenario: 'success', ...over });
+  return buyer.post(`/api/pub/drives/${driveId}/pay`, {
+    checkout_key: key(),
+    phone: newPhone(),
+    amount: 500,
+    scenario: 'success',
+    ...over,
+  });
 }
 
 /** A contributor pledges. */
 export function pledge(buyer: Client, driveId: string, over: Record<string, unknown> = {}) {
-  return buyer.post(`/api/pub/drives/${driveId}/pledges`, { client_key: key(), amount: 2000, promise_date: '2026-12-10', phone: newPhone(), show_name: false, ...over });
+  return buyer.post(`/api/pub/drives/${driveId}/pledges`, {
+    client_key: key(),
+    amount: 2000,
+    promise_date: '2026-12-10',
+    phone: newPhone(),
+    show_name: false,
+    ...over,
+  });
 }
 
 /** Gateway timings in the stub: callback 3 s, verified 2 s later. */
@@ -317,15 +340,33 @@ export async function paid(h: Harness, driveId: string, over: Record<string, unk
 }
 
 export async function recordCash(treasurer: Client, d: TestDrive, over: Record<string, unknown> = {}) {
-  return treasurer.post(`/api/d/${d.id}/cash`, { client_key: key(), amount: 1000, given_by: 'Church collection', counted_by: d.members.secretary, ...over });
+  return treasurer.post(`/api/d/${d.id}/cash`, {
+    client_key: key(),
+    amount: 1000,
+    given_by: 'Church collection',
+    counted_by: d.members.secretary,
+    ...over,
+  });
 }
 
-export async function decideCash(who: Client, d: TestDrive, cashId: string, decision: 'approve' | 'reject' = 'approve') {
+export async function decideCash(
+  who: Client,
+  d: TestDrive,
+  cashId: string,
+  decision: 'approve' | 'reject' = 'approve',
+) {
   return who.post(`/api/d/${d.id}/cash/${cashId}/decision`, { decision });
 }
 
 export async function proposeSpend(treasurer: Client, d: TestDrive, over: Record<string, unknown> = {}) {
-  return treasurer.post(`/api/d/${d.id}/spend`, { client_key: key(), amount: 500, payee: 'School bursar', purpose: 'First term fees', evidence_ref: 'Receipt 4471', ...over });
+  return treasurer.post(`/api/d/${d.id}/spend`, {
+    client_key: key(),
+    amount: 500,
+    payee: 'School bursar',
+    purpose: 'First term fees',
+    evidence_ref: 'Receipt 4471',
+    ...over,
+  });
 }
 
 export async function decideSpend(who: Client, d: TestDrive, id: string, decision: 'approve' | 'reject' = 'approve') {
@@ -345,17 +386,32 @@ export async function ledgerOf(h: Harness, driveId: string) {
   return r.body.data as {
     drive: { status: string; title: string };
     entries: any[];
-    totals: { raised: number; mpesa: number; cash: number; spent: number; disposed: number; balance: number; pledged: number; pledges_outstanding: number };
+    totals: {
+      raised: number;
+      mpesa: number;
+      cash: number;
+      spent: number;
+      disposed: number;
+      balance: number;
+      pledged: number;
+      pledges_outstanding: number;
+    };
     reconciles: boolean;
     report: any;
   };
 }
 
 /** Closes a drive the way the app does: the chair proposes, a different member approves. Returns the closing's id. */
-export async function closeDrive(d: TestDrive, disposition: 'returned' | 'carried' = 'returned', carriedTo?: string): Promise<string> {
+export async function closeDrive(
+  d: TestDrive,
+  disposition: 'returned' | 'carried' = 'returned',
+  carriedTo?: string,
+): Promise<string> {
   const prop = await (await d.as('chair')).post(`/api/d/${d.id}/closure`, { disposition, carried_to: carriedTo });
   if (prop.status !== 201) throw new Error(`closure: ${prop.status} ${JSON.stringify(prop.body)}`);
-  const ok = await (await d.as('signatory')).post(`/api/d/${d.id}/closure/${prop.body.data.id}/decision`, { decision: 'approve' });
+  const ok = await (
+    await d.as('signatory')
+  ).post(`/api/d/${d.id}/closure/${prop.body.data.id}/decision`, { decision: 'approve' });
   if (ok.status !== 200) throw new Error(`close: ${ok.status} ${JSON.stringify(ok.body)}`);
   return prop.body.data.id as string;
 }

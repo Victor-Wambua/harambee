@@ -20,7 +20,14 @@ const requireOperator: MiddlewareHandler<AppEnv> = async (c, next) => {
   const { windowMs, max } = LIMITS.operatorFailuresPerAddress;
   const bucket = `operator-fail:${c.var.ipHash}`;
   const recent = await countSince(db, bucket, now - windowMs);
-  if (recent.count >= max) throw new ApiError(429, 'rate_limited', 'Too many wrong tokens. Wait and try again.', undefined, Math.ceil(windowMs / 1000));
+  if (recent.count >= max)
+    throw new ApiError(
+      429,
+      'rate_limited',
+      'Too many wrong tokens. Wait and try again.',
+      undefined,
+      Math.ceil(windowMs / 1000),
+    );
   const sent = c.req.header('X-Operator-Token') ?? '';
   if (!sent || !timingSafeEqual(sent, cfg.operatorToken)) {
     await hitStmt(db, bucket, now).run();
@@ -56,12 +63,19 @@ export function operatorRoutes() {
     if (!(await isSignedId(cfg.signingSecret, 'drive', id))) throw new ApiError(404, 'not_found', 'No such drive.');
     if (!(await getDrive(c.env.DB, id))) throw new ApiError(404, 'not_found', 'No such drive.');
     const body = await readJson(c.req.raw);
-    if (typeof body.held !== 'boolean') throw new ApiError(422, 'validation_error', 'Say whether to hold or lift.', 'held');
+    if (typeof body.held !== 'boolean')
+      throw new ApiError(422, 'validation_error', 'Say whether to hold or lift.', 'held');
     const db = c.env.DB;
     await db.batch([
       db.prepare('UPDATE drives SET held = ? WHERE id = ?').bind(body.held ? 1 : 0, id),
       ...(body.held ? [] : [db.prepare('UPDATE reports SET reviewed = 1 WHERE drive_id = ?').bind(id)]),
-      auditStmt(db, deps.now(), { driveId: id, actorId: 'operator', action: body.held ? 'drive_held_by_operator' : 'drive_hold_lifted', subject: id, ipHash }),
+      auditStmt(db, deps.now(), {
+        driveId: id,
+        actorId: 'operator',
+        action: body.held ? 'drive_held_by_operator' : 'drive_hold_lifted',
+        subject: id,
+        ipHash,
+      }),
     ]);
     return c.json({ data: { held: body.held } });
   });

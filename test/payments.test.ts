@@ -9,7 +9,10 @@ async function setup(opts: Parameters<typeof harness>[0] = {}) {
   return { h, d, buyer: h.client('198.51.100.7') };
 }
 
-const count = async (sql: string, ...args: unknown[]) => (await env.DB.prepare(sql).bind(...args).first<{ n: number }>())!.n;
+const count = async (sql: string, ...args: unknown[]) =>
+  (await env.DB.prepare(sql)
+    .bind(...args)
+    .first<{ n: number }>())!.n;
 
 describe('a contributor pays by prompt', () => {
   it('goes from waiting to confirming to paid, and only then is it in the ledger with a receipt', async () => {
@@ -47,7 +50,9 @@ describe('a contributor pays by prompt', () => {
     await poll(buyer, id);
     expect(await count('SELECT COUNT(*) AS n FROM receipts WHERE contribution_id = ?', id)).toBe(1);
     expect(await count('SELECT COUNT(*) AS n FROM ledger_entries WHERE source_id = ?', id)).toBe(1);
-    expect(await count("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'contribution_posted' AND subject = ?", id)).toBe(1);
+    expect(
+      await count("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'contribution_posted' AND subject = ?", id),
+    ).toBe(1);
   });
 
   it('polls the gateway at most about once a second per payment', async () => {
@@ -68,7 +73,9 @@ describe('a contributor pays by prompt', () => {
     const id = (await pay(buyer, d.id)).body.data.id as string;
     h.advance(SETTLE_MS + 30_000); // the contributor closed the page
     expect((await runCron(h.env, h.deps)).checked).toBeGreaterThanOrEqual(1);
-    expect(await env.DB.prepare('SELECT status, counted FROM contributions WHERE id = ?').bind(id).first()).toMatchObject({ status: 'succeeded', counted: 1 });
+    expect(
+      await env.DB.prepare('SELECT status, counted FROM contributions WHERE id = ?').bind(id).first(),
+    ).toMatchObject({ status: 'succeeded', counted: 1 });
   });
 
   it('sends the business id as a 12-character reference', async () => {
@@ -106,7 +113,12 @@ describe('double submit and tampering', () => {
     const k = key();
     const phone = newPhone();
     await buyer.post(`/api/pub/drives/${d.id}/pay`, { checkout_key: k, phone, amount: 400, scenario: 'success' });
-    const other = await buyer.post(`/api/pub/drives/${d.id}/pay`, { checkout_key: k, phone, amount: 401, scenario: 'success' });
+    const other = await buyer.post(`/api/pub/drives/${d.id}/pay`, {
+      checkout_key: k,
+      phone,
+      amount: 401,
+      scenario: 'success',
+    });
     expect(other.status).toBe(409);
     expect(other.body.error.code).toBe('idempotency_conflict');
   });
@@ -230,21 +242,32 @@ describe('what the gateway says is the truth', () => {
     const first = (await pay(buyer, d.id, { amount: 300 })).body.data.id as string;
     h.advance(SETTLE_MS);
     await poll(buyer, first);
-    const receipt = (await env.DB.prepare('SELECT mpesa_receipt AS r FROM contributions WHERE id = ?').bind(first).first<{ r: string }>())!.r;
+    const receipt = (await env.DB.prepare('SELECT mpesa_receipt AS r FROM contributions WHERE id = ?')
+      .bind(first)
+      .first<{ r: string }>())!.r;
     // A gateway double that gives every later success the same M-Pesa receipt number (a bug at the other end).
     const base = h.stub.client;
     h.deps.gateway = () => ({
       ...base,
       getPayment: async (id: string) => {
         const r = await base.getPayment(id);
-        return r.kind === 'payment' && r.payment.status === 'succeeded' ? { ...r, payment: { ...r.payment, mpesa_receipt: receipt } } : r;
+        return r.kind === 'payment' && r.payment.status === 'succeeded'
+          ? { ...r, payment: { ...r.payment, mpesa_receipt: receipt } }
+          : r;
       },
     });
     const second = (await pay(h.client('198.51.100.10'), d.id, { amount: 300 })).body.data.id as string;
     h.advance(SETTLE_MS);
     expect((await poll(h.client('198.51.100.10'), second)).stage).toBe('needs_review');
-    expect(JSON.parse((await env.DB.prepare('SELECT flags FROM contributions WHERE id = ?').bind(second).first<{ flags: string }>())!.flags)).toContain('duplicate_receipt');
-    expect(await count("SELECT COUNT(*) AS n FROM ledger_entries WHERE drive_id = ? AND kind = 'mpesa_in'", d.id)).toBe(1);
+    expect(
+      JSON.parse(
+        (await env.DB.prepare('SELECT flags FROM contributions WHERE id = ?').bind(second).first<{ flags: string }>())!
+          .flags,
+      ),
+    ).toContain('duplicate_receipt');
+    expect(await count("SELECT COUNT(*) AS n FROM ledger_entries WHERE drive_id = ? AND kind = 'mpesa_in'", d.id)).toBe(
+      1,
+    );
     expect(await count('SELECT COUNT(*) AS n FROM receipts WHERE drive_id = ?', d.id)).toBe(1);
   });
 
@@ -253,7 +276,9 @@ describe('what the gateway says is the truth', () => {
     const id = (await pay(buyer, d.id)).body.data.id as string;
     h.advance(3500);
     await poll(buyer, id);
-    expect(await env.DB.prepare('SELECT status, mpesa_receipt, counted FROM contributions WHERE id = ?').bind(id).first()).toMatchObject({ status: 'pending', mpesa_receipt: null, counted: 0 });
+    expect(
+      await env.DB.prepare('SELECT status, mpesa_receipt, counted FROM contributions WHERE id = ?').bind(id).first(),
+    ).toMatchObject({ status: 'pending', mpesa_receipt: null, counted: 0 });
   });
 });
 

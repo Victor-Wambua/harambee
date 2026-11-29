@@ -1,6 +1,20 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { SETTLE_MS, decideSpend, fund, harness, key, ledgerOf, makeDrive, newPhone, paid, pay, pledge, poll, proposeSpend } from './helpers';
+import {
+  SETTLE_MS,
+  decideSpend,
+  fund,
+  harness,
+  key,
+  ledgerOf,
+  makeDrive,
+  newPhone,
+  paid,
+  pay,
+  pledge,
+  poll,
+  proposeSpend,
+} from './helpers';
 
 /** Phone digits, full or partial, must never leave the server in anything a public page or an export shows. */
 describe('what the public sees', () => {
@@ -13,14 +27,18 @@ describe('what the public sees', () => {
     const text = JSON.stringify(r.body);
     expect(r.body.data).toMatchObject({ title: 'Bursary fund', verified_organiser: false, raised: 400, pledged: 900 });
     expect(r.body.data.committee.map((c: any) => c.role)).toEqual(['chair', 'treasurer', 'secretary', 'signatory']);
-    for (const secret of ['0711222333', '711222333', '0733444555', '733444555', 'Private Person', 'Giver Name', '07**']) expect(text, secret).not.toContain(secret);
+    for (const secret of ['0711222333', '711222333', '0733444555', '733444555', 'Private Person', 'Giver Name', '07**'])
+      expect(text, secret).not.toContain(secret);
     expect(text).not.toMatch(/phone_|pin_|hash/);
   });
 
   it('shows the payout destination as text', async () => {
     const h = harness();
     const d = await makeDrive(h);
-    expect((await h.client().get(`/api/pub/drives/${d.id}`)).body.data.payout).toEqual({ kind: 'till', label: 'Till 123456 (test)' });
+    expect((await h.client().get(`/api/pub/drives/${d.id}`)).body.data.payout).toEqual({
+      kind: 'till',
+      label: 'Till 123456 (test)',
+    });
   });
 
   it('lists drives on the demo home page, and none outside demo mode', async () => {
@@ -43,7 +61,8 @@ describe('what the public sees', () => {
     await decideSpend(await d.as('signatory'), d, sp.body.data.id);
     const l = await ledgerOf(h, d.id);
     const text = JSON.stringify(l);
-    for (const secret of ['0711999888', '711999888', '0722111000', '722111000']) expect(text, secret).not.toContain(secret);
+    for (const secret of ['0711999888', '711999888', '0722111000', '722111000'])
+      expect(text, secret).not.toContain(secret);
     const from = l.entries.map((e) => e.from);
     expect(from.some((f) => /^Anonymous \(C-[0-9A-F]{5}\)$/.test(f))).toBe(true);
     expect(from.some((f) => f.startsWith('Named Giver (C-'))).toBe(true);
@@ -58,10 +77,18 @@ describe('what the public sees', () => {
     const phone = newPhone();
     await paid(h, a.id, { phone, amount: 100 });
     await paid(h, a.id, { phone, amount: 150 });
-    const codes = (await env.DB.prepare('SELECT contributor_code AS c FROM contributions WHERE drive_id = ?').bind(a.id).all<{ c: string }>()).results.map((x) => x.c);
+    const codes = (
+      await env.DB.prepare('SELECT contributor_code AS c FROM contributions WHERE drive_id = ?')
+        .bind(a.id)
+        .all<{ c: string }>()
+    ).results.map((x) => x.c);
     expect(new Set(codes).size).toBe(1);
     await paid(h, b.id, { phone, amount: 100 });
-    expect((await env.DB.prepare('SELECT contributor_code AS c FROM contributions WHERE drive_id = ?').bind(b.id).first<{ c: string }>())!.c).not.toBe(codes[0]);
+    expect(
+      (await env.DB.prepare('SELECT contributor_code AS c FROM contributions WHERE drive_id = ?')
+        .bind(b.id)
+        .first<{ c: string }>())!.c,
+    ).not.toBe(codes[0]);
   });
 });
 
@@ -74,7 +101,7 @@ function parseCsv(text: string): string[][] {
   for (let i = 0; i < text.length; i++) {
     const ch = text[i]!;
     if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') (cell += '"'), i++;
+      if (ch === '"' && text[i + 1] === '"') ((cell += '"'), i++);
       else if (ch === '"') quoted = false;
       else cell += ch;
     } else if (ch === '"') quoted = true;
@@ -150,7 +177,19 @@ describe('receipts and verification', () => {
     await env.DB.batch([
       env.DB.prepare('UPDATE demo_state SET resetting = 1 WHERE id = 1'),
       env.DB.prepare('DELETE FROM receipts WHERE id = ?').bind(rec.id),
-      env.DB.prepare(`INSERT INTO receipts (id, contribution_id, drive_id, code, drive_title, amount, mpesa_receipt, paid_at, proof) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(rec.id, rec.contribution_id, rec.drive_id, rec.code, rec.drive_title, rec.amount, rec.mpesa_receipt, rec.paid_at + 1, rec.proof),
+      env.DB.prepare(
+        `INSERT INTO receipts (id, contribution_id, drive_id, code, drive_title, amount, mpesa_receipt, paid_at, proof) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        rec.id,
+        rec.contribution_id,
+        rec.drive_id,
+        rec.code,
+        rec.drive_title,
+        rec.amount,
+        rec.mpesa_receipt,
+        rec.paid_at + 1,
+        rec.proof,
+      ),
       env.DB.prepare('UPDATE demo_state SET resetting = 0 WHERE id = 1'),
     ]);
     expect((await h.client().get(`/api/pub/receipts/${rec.id}`)).status).toBe(404);
@@ -171,7 +210,13 @@ describe('receipts and verification', () => {
     h.advance(SETTLE_MS);
     const v = await poll(buyer, r.body.data.id);
     expect((await buyer.post(`/api/pub/receipts/${v.receipt_id}/forget`)).body.data.forgotten).toBe(true);
-    expect(await env.DB.prepare('SELECT name, show_name, phone_hash, phone_masked, phone_enc FROM contributions WHERE id = ?').bind(r.body.data.id).first()).toEqual({ name: null, show_name: 0, phone_hash: null, phone_masked: null, phone_enc: null });
+    expect(
+      await env.DB.prepare(
+        'SELECT name, show_name, phone_hash, phone_masked, phone_enc FROM contributions WHERE id = ?',
+      )
+        .bind(r.body.data.id)
+        .first(),
+    ).toEqual({ name: null, show_name: 0, phone_hash: null, phone_masked: null, phone_enc: null });
     expect((await buyer.post(`/api/pub/receipts/${v.receipt_id}/forget`)).body.data.forgotten).toBe(false);
     expect(JSON.stringify((await h.client().get(`/api/pub/drives/${d.id}`)).body)).not.toContain('Erase Me');
     void key;

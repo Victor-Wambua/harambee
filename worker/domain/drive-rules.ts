@@ -30,7 +30,10 @@ export const LIMITS = {
 export function cleanText(input: unknown): string {
   if (typeof input !== 'string') return '';
   // eslint-disable-next-line no-control-regex
-  return input.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return input
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 const PAYOUT = /^[\p{L}\p{N} ()#.,'-]+$/u;
@@ -71,12 +74,14 @@ export function validateDrive(
   today: string,
 ): { ok: true; value: DriveInput } | { ok: false; problem: FieldProblem } {
   const title = cleanText(raw.title);
-  if (title.length < 3 || title.length > LIMITS.title) return bad('title', `Give the drive a title of 3 to ${LIMITS.title} characters.`);
+  if (title.length < 3 || title.length > LIMITS.title)
+    return bad('title', `Give the drive a title of 3 to ${LIMITS.title} characters.`);
   const purpose = cleanText(raw.purpose);
   if (purpose.length < 10 || purpose.length > LIMITS.purpose)
     return bad('purpose', `Say what the money is for, in 10 to ${LIMITS.purpose} characters.`);
   const occasion = raw.occasion;
-  if (typeof occasion !== 'string' || !(OCCASIONS as readonly string[]).includes(occasion)) return bad('occasion', 'Choose the kind of drive.');
+  if (typeof occasion !== 'string' || !(OCCASIONS as readonly string[]).includes(occasion))
+    return bad('occasion', 'Choose the kind of drive.');
   const t = checkWholeKes(raw.target, LIMITS.targetMin, LIMITS.targetMax);
   if (!t.ok) return bad('target', targetMessage(t.reason));
   const deadline = typeof raw.deadline === 'string' ? raw.deadline : '';
@@ -88,7 +93,10 @@ export function validateDrive(
   const payoutLabel = cleanText(raw.payoutLabel);
   if (payoutLabel.length < 2 || payoutLabel.length > LIMITS.payoutLabel || !PAYOUT.test(payoutLabel))
     return bad('payoutLabel', `Say where the money goes, in 2 to ${LIMITS.payoutLabel} letters and digits.`);
-  return { ok: true, value: { title, purpose, occasion: occasion as Occasion, target: t.amount, deadline, payoutKind, payoutLabel } };
+  return {
+    ok: true,
+    value: { title, purpose, occasion: occasion as Occasion, target: t.amount, deadline, payoutKind, payoutLabel },
+  };
 }
 
 /** A person's name to show publicly, optional. Returns null for "no name". */

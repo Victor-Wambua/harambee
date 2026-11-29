@@ -4,9 +4,28 @@ import { formatKes } from '../../shared/money';
 export const kes = (n: number): string => `KES ${formatKes(n)}`;
 
 const opts = { timeZone: 'Africa/Nairobi', hour12: false } as const;
-const stamp = new Intl.DateTimeFormat('en-KE', { ...opts, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const stampYear = new Intl.DateTimeFormat('en-KE', { ...opts, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const dayLong = new Intl.DateTimeFormat('en-KE', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const stamp = new Intl.DateTimeFormat('en-KE', {
+  ...opts,
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const stampYear = new Intl.DateTimeFormat('en-KE', {
+  ...opts,
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const dayLong = new Intl.DateTimeFormat('en-KE', {
+  timeZone: 'UTC',
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const dayShort = new Intl.DateTimeFormat('en-KE', { timeZone: 'UTC', day: 'numeric', month: 'short' });
 
 /** "28 Nov, 12:05" in Nairobi time. */

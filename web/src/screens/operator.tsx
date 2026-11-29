@@ -75,7 +75,17 @@ export function OperatorPage() {
       <p>{t.operator.lead}</p>
       <form onSubmit={open} noValidate>
         <Field id="token" label={t.operator.token} hint={t.operator.tokenHint}>
-          {(aria) => <input {...aria} type="password" autoComplete="off" spellcheck={false} enterKeyHint="go" value={token} onInput={(e) => setToken((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="password"
+              autoComplete="off"
+              spellcheck={false}
+              enterKeyHint="go"
+              value={token}
+              onInput={(e) => setToken((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <button type="submit" class="btn btn-primary btn-block" disabled={token.length < 16}>
           {t.operator.open}
@@ -124,7 +134,9 @@ export function OperatorPage() {
                         {d.open_reports}
                       </td>
                       <td data-label={t.operator.colState}>
-                        <StatusMark kind={d.held ? 'warn' : 'ok'}>{d.held ? t.operator.held : t.operator.notHeld}</StatusMark>
+                        <StatusMark kind={d.held ? 'warn' : 'ok'}>
+                          {d.held ? t.operator.held : t.operator.notHeld}
+                        </StatusMark>
                       </td>
                       <td data-label={t.operator.colAction}>
                         <button type="button" class="btn btn-quiet btn-small" onClick={() => hold(d.id, !d.held)}>
@@ -139,7 +151,16 @@ export function OperatorPage() {
           )}
         </>
       )}
-      <Confirm open={confirm} title={t.operator.resetTitle} yes={t.operator.resetConfirm} no={t.common.cancel} danger busy={busy} onYes={reset} onNo={() => setConfirm(false)}>
+      <Confirm
+        open={confirm}
+        title={t.operator.resetTitle}
+        yes={t.operator.resetConfirm}
+        no={t.common.cancel}
+        danger
+        busy={busy}
+        onYes={reset}
+        onNo={() => setConfirm(false)}
+      >
         <p>{t.operator.resetBody}</p>
       </Confirm>
     </div>

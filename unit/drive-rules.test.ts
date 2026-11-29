@@ -16,7 +16,10 @@ const good = {
 
 describe('drive validation', () => {
   it('accepts a good drive and cleans the text', () => {
-    expect(validateDrive({ ...good, title: '  Bursary   fund  ' }, TODAY)).toMatchObject({ ok: true, value: { title: 'Bursary fund', target: 150000 } });
+    expect(validateDrive({ ...good, title: '  Bursary   fund  ' }, TODAY)).toMatchObject({
+      ok: true,
+      value: { title: 'Bursary fund', target: 150000 },
+    });
   });
 
   it.each([
@@ -50,7 +53,8 @@ describe('drive validation', () => {
   });
 
   it('messages are plain and have no exclamation marks', () => {
-    for (const reason of ['empty', 'not_whole', 'too_small', 'too_large'] as const) expect(targetMessage(reason)).not.toMatch(/!/);
+    for (const reason of ['empty', 'not_whole', 'too_small', 'too_large'] as const)
+      expect(targetMessage(reason)).not.toMatch(/!/);
   });
 });
 

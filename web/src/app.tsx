@@ -47,7 +47,11 @@ export function App() {
       setBoot(b);
       setLocked(Boolean(b.session?.locked));
       setBootError(null);
-      if (b.app.demo) api<ListedDrive[]>('GET', '/api/pub/drives').then((l) => setFirstDrive(l.find((d) => d.status === 'open')?.id ?? null), () => undefined);
+      if (b.app.demo)
+        api<ListedDrive[]>('GET', '/api/pub/drives').then(
+          (l) => setFirstDrive(l.find((d) => d.status === 'open')?.id ?? null),
+          () => undefined,
+        );
     } catch (e) {
       setBootError(e);
     }
@@ -84,9 +88,7 @@ export function App() {
   let screen;
   if (!boot) {
     screen = (
-      <div class="page">
-        {bootError ? <Failed error={bootError} onRetry={() => void refresh()} /> : <Loading />}
-      </div>
+      <div class="page">{bootError ? <Failed error={bootError} onRetry={() => void refresh()} /> : <Loading />}</div>
     );
   } else if (committeeRoute && !session) {
     // A committee page without a session: the sign-in form, with the page they wanted waiting behind it.
@@ -111,7 +113,9 @@ export function App() {
         screen = <PledgeForm id={m.id} />;
         break;
       case 'pay':
-        screen = <PayForm id={m.id} pledgeId={route.query.get('pledge')} amount={route.query.get('amount')} app={boot.app} />;
+        screen = (
+          <PayForm id={m.id} pledgeId={route.query.get('pledge')} amount={route.query.get('amount')} app={boot.app} />
+        );
         break;
       case 'ledger':
         screen = <LedgerPage id={m.id} />;

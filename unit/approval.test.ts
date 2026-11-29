@@ -1,6 +1,15 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { REFUSAL_TEXT, ROLES, committeeProblem, mayDecide, mayPropose, type Member, type Role, type Subject } from '../worker/domain/approval';
+import {
+  REFUSAL_TEXT,
+  ROLES,
+  committeeProblem,
+  mayDecide,
+  mayPropose,
+  type Member,
+  type Role,
+  type Subject,
+} from '../worker/domain/approval';
 
 const member = (id: string, role: Role): Member => ({ id, role });
 
@@ -11,7 +20,9 @@ describe('the two-person rule (properties)', () => {
     counterId: fc.option(fc.constantFrom('m1', 'm2', 'm3', 'm4'), { nil: undefined }),
     status: fc.constant<Subject['status']>('proposed'),
   });
-  const approverArb = fc.constantFrom('m1', 'm2', 'm3', 'm4').chain((id) => fc.constantFrom<Role>(...ROLES).map((role) => member(id, role)));
+  const approverArb = fc
+    .constantFrom('m1', 'm2', 'm3', 'm4')
+    .chain((id) => fc.constantFrom<Role>(...ROLES).map((role) => member(id, role)));
 
   it('nobody can ever decide what they authored or, for cash, what they counted', () => {
     fc.assert(
@@ -29,7 +40,10 @@ describe('the two-person rule (properties)', () => {
   it('a different member on the committee may decide, once', () => {
     const s: Subject = { type: 'disbursement', authorId: 'm1', status: 'proposed' };
     expect(mayDecide(s, member('m2', 'signatory'))).toEqual({ ok: true });
-    expect(mayDecide({ ...s, status: 'approved' }, member('m2', 'signatory'))).toEqual({ ok: false, reason: 'already_decided' });
+    expect(mayDecide({ ...s, status: 'approved' }, member('m2', 'signatory'))).toEqual({
+      ok: false,
+      reason: 'already_decided',
+    });
   });
 
   it('refuses a stranger, the author and the counter, each with its own plain reason', () => {

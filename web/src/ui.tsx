@@ -54,7 +54,10 @@ export function useVisible(): boolean {
 }
 
 /** Loads something from the server, with a state for loading, failure and retry. */
-export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data: T | null; error: unknown; reload: () => void } {
+export function useLoad<T>(
+  load: () => Promise<T>,
+  deps: unknown[],
+): { data: T | null; error: unknown; reload: () => void } {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [tick, setTick] = useState(0);
@@ -73,7 +76,13 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data: T |
 }
 
 /** A link that changes the page without a reload, and still works as a normal link (new tab, copy address). */
-export function A(props: { href: string; class?: string; children: ComponentChildren; 'aria-label'?: string; 'aria-current'?: 'page' }) {
+export function A(props: {
+  href: string;
+  class?: string;
+  children: ComponentChildren;
+  'aria-label'?: string;
+  'aria-current'?: 'page';
+}) {
   return (
     <a
       href={props.href}
@@ -114,7 +123,11 @@ export function Field(props: {
   hint?: string;
   error?: string | null;
   optional?: boolean;
-  children: (aria: { id: string; 'aria-describedby': string | undefined; 'aria-invalid': boolean }) => ComponentChildren;
+  children: (aria: {
+    id: string;
+    'aria-describedby': string | undefined;
+    'aria-invalid': boolean;
+  }) => ComponentChildren;
 }) {
   const hintId = `${props.id}-hint`;
   const errId = `${props.id}-err`;
@@ -167,14 +180,24 @@ export function Confirm(props: {
     }
   }, [props.open]);
   return (
-    <dialog ref={ref} class="dialog" aria-labelledby="dialog-title" onCancel={(e) => (e.preventDefault(), props.onNo())}>
+    <dialog
+      ref={ref}
+      class="dialog"
+      aria-labelledby="dialog-title"
+      onCancel={(e) => (e.preventDefault(), props.onNo())}
+    >
       <h2 id="dialog-title">{props.title}</h2>
       {props.children}
       <div class="row">
         <button type="button" class="btn btn-quiet" onClick={props.onNo} disabled={props.busy}>
           {props.no}
         </button>
-        <button type="button" class={props.danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={props.onYes} disabled={props.busy}>
+        <button
+          type="button"
+          class={props.danger ? 'btn btn-danger' : 'btn btn-primary'}
+          onClick={props.onYes}
+          disabled={props.busy}
+        >
           {props.yes}
         </button>
       </div>
@@ -220,7 +243,11 @@ export function CopyButton(props: { text: string; label: string; done: string; f
   }, [state]);
   return (
     <>
-      <button type="button" class={props.class ?? 'btn btn-secondary'} onClick={async () => setState((await copyText(props.text)) ? 'done' : 'failed')}>
+      <button
+        type="button"
+        class={props.class ?? 'btn btn-secondary'}
+        onClick={async () => setState((await copyText(props.text)) ? 'done' : 'failed')}
+      >
         {props.label}
       </button>
       <span class="sr-only" role="status">
@@ -256,7 +283,10 @@ export function Failed(props: { error: unknown; onRetry: () => void }) {
 }
 
 /** Wraps a screen: loading, error with retry, then the content. */
-export function Loaded<T>(props: { state: { data: T | null; error: unknown; reload: () => void }; children: (d: T) => ComponentChildren }) {
+export function Loaded<T>(props: {
+  state: { data: T | null; error: unknown; reload: () => void };
+  children: (d: T) => ComponentChildren;
+}) {
   if (props.state.error && !props.state.data) return <Failed error={props.state.error} onRetry={props.state.reload} />;
   if (!props.state.data) return <Loading />;
   return <>{props.children(props.state.data)}</>;

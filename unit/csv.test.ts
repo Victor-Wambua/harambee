@@ -33,8 +33,26 @@ describe('CSV export', () => {
 
   it('writes a header and one line per entry, money in positive and out negative', () => {
     const csv = ledgerCsv([
-      { n: 1, date: '2026-12-01', type: 'M-Pesa', amount: 1000, balanceAfter: 1000, from: 'Anonymous C-1AB2C', to: 'Pot', note: '' },
-      { n: 2, date: '2026-12-02', type: 'Spent', amount: -400, balanceAfter: 600, from: 'Pot', to: 'School bursar', note: 'Fees, term 1' },
+      {
+        n: 1,
+        date: '2026-12-01',
+        type: 'M-Pesa',
+        amount: 1000,
+        balanceAfter: 1000,
+        from: 'Anonymous C-1AB2C',
+        to: 'Pot',
+        note: '',
+      },
+      {
+        n: 2,
+        date: '2026-12-02',
+        type: 'Spent',
+        amount: -400,
+        balanceAfter: 600,
+        from: 'Pot',
+        to: 'School bursar',
+        note: 'Fees, term 1',
+      },
     ]);
     const lines = csv.trimEnd().split('\r\n');
     expect(lines[0]).toBe(CSV_HEADER.join(','));

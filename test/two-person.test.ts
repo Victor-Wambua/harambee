@@ -60,10 +60,17 @@ describe('cash needs a second member', () => {
     const d = await makeDrive(h);
     const t = await d.as('treasurer');
     const k = key();
-    const [a, b] = await Promise.all([recordCash(t, d, { client_key: k, amount: 700 }), recordCash(t, d, { client_key: k, amount: 700 })]);
+    const [a, b] = await Promise.all([
+      recordCash(t, d, { client_key: k, amount: 700 }),
+      recordCash(t, d, { client_key: k, amount: 700 }),
+    ]);
     expect([a.status, b.status].sort()).toEqual([200, 201]);
     expect(a.body.data.id).toBe(b.body.data.id);
-    expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM cash_entries WHERE drive_id = ?').bind(d.id).first<{ n: number }>())!.n).toBe(1);
+    expect(
+      (await env.DB.prepare('SELECT COUNT(*) AS n FROM cash_entries WHERE drive_id = ?')
+        .bind(d.id)
+        .first<{ n: number }>())!.n,
+    ).toBe(1);
     expect((await recordCash(t, d, { client_key: k, amount: 701 })).status).toBe(409);
   });
 });
@@ -73,19 +80,29 @@ describe('races', () => {
     const h = harness();
     const d = await makeDrive(h);
     const r = await recordCash(await d.as('treasurer'), d, { amount: 2500 });
-    const [x, y] = await Promise.all([decideCash(await d.as('chair'), d, r.body.data.id), decideCash(await d.as('signatory'), d, r.body.data.id)]);
+    const [x, y] = await Promise.all([
+      decideCash(await d.as('chair'), d, r.body.data.id),
+      decideCash(await d.as('signatory'), d, r.body.data.id),
+    ]);
     expect([x.status, y.status].sort()).toEqual([200, 409]);
     const l = await ledgerOf(h, d.id);
     expect(l.entries).toHaveLength(1);
     expect(l.totals.raised).toBe(2500);
-    expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM approvals WHERE subject_id = ?').bind(r.body.data.id).first<{ n: number }>())!.n).toBe(1);
+    expect(
+      (await env.DB.prepare('SELECT COUNT(*) AS n FROM approvals WHERE subject_id = ?')
+        .bind(r.body.data.id)
+        .first<{ n: number }>())!.n,
+    ).toBe(1);
   });
 
   it('an approval racing a rejection: one wins, and the ledger agrees with the winner', async () => {
     const h = harness();
     const d = await makeDrive(h);
     const r = await recordCash(await d.as('treasurer'), d, { amount: 1000 });
-    const [ap, rj] = await Promise.all([decideCash(await d.as('chair'), d, r.body.data.id, 'approve'), decideCash(await d.as('signatory'), d, r.body.data.id, 'reject')]);
+    const [ap, rj] = await Promise.all([
+      decideCash(await d.as('chair'), d, r.body.data.id, 'approve'),
+      decideCash(await d.as('signatory'), d, r.body.data.id, 'reject'),
+    ]);
     expect([ap.status, rj.status].sort()).toEqual([200, 409]);
     expect((await ledgerOf(h, d.id)).totals.raised).toBe(ap.status === 200 ? 1000 : 0);
   });
@@ -128,7 +145,10 @@ describe('races', () => {
     const t = await d.as('treasurer');
     const a = await proposeSpend(t, d, { amount: 700 });
     const b = await proposeSpend(t, d, { amount: 600 });
-    const [x, y] = await Promise.all([decideSpend(await d.as('chair'), d, a.body.data.id), decideSpend(await d.as('signatory'), d, b.body.data.id)]);
+    const [x, y] = await Promise.all([
+      decideSpend(await d.as('chair'), d, a.body.data.id),
+      decideSpend(await d.as('signatory'), d, b.body.data.id),
+    ]);
     expect([x.status, y.status].filter((s) => s === 200)).toHaveLength(1);
     const l = await ledgerOf(h, d.id);
     expect(l.totals.balance).toBeGreaterThanOrEqual(0);

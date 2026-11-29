@@ -11,7 +11,8 @@ async function setup() {
   return { h, d, buyer: h.client('198.51.100.20') };
 }
 
-const row = (id: string) => env.DB.prepare('SELECT status, send_failures, reason, flags FROM contributions WHERE id = ?').bind(id).first<any>();
+const row = (id: string) =>
+  env.DB.prepare('SELECT status, send_failures, reason, flags FROM contributions WHERE id = ?').bind(id).first<any>();
 
 describe('the gateway cannot be reached when the contributor taps Pay', () => {
   it.each<Fault>(['network', 'timeout', 'html404', 'html502', 'http503'])(
@@ -95,7 +96,8 @@ describe('the gateway cannot be reached when the contributor taps Pay', () => {
     expect(h.stub.pushes()).toBe(0);
     expect((await row(id)).status).toBe('needs_review');
     expect((await ledgerOf(h, d.id)).totals.raised).toBe(0);
-    const desk = (await (await (await import('./helpers')).signedIn(h, d.users.treasurer)).get(`/api/d/${d.id}/desk`)).body.data;
+    const desk = (await (await (await import('./helpers')).signedIn(h, d.users.treasurer)).get(`/api/d/${d.id}/desk`))
+      .body.data;
     expect(desk.attention.map((a: any) => a.id)).toContain(id);
     expect(desk.attention.find((a: any) => a.id === id).reasons).toContain('gateway_unreachable');
   });
@@ -105,7 +107,10 @@ describe('the gateway cannot be reached when the contributor taps Pay', () => {
     let creates = 0;
     const limited: GatewayClient = {
       ...h0.stub.client,
-      createPayment: async () => (++creates === 1 ? { kind: 'unavailable', reason: 'network' } : { kind: 'rate_limited', retryAfterSeconds: 30, message: 'slow down' }),
+      createPayment: async () =>
+        ++creates === 1
+          ? { kind: 'unavailable', reason: 'network' }
+          : { kind: 'rate_limited', retryAfterSeconds: 30, message: 'slow down' },
     };
     const h = harness({ gateway: limited });
     const d = await makeDrive(h);
@@ -118,7 +123,15 @@ describe('the gateway cannot be reached when the contributor taps Pay', () => {
 
   it('a gateway that refuses the request fails the payment with a reason', async () => {
     const h0 = harness();
-    const refusing: GatewayClient = { ...h0.stub.client, createPayment: async () => ({ kind: 'rejected', httpStatus: 422, code: 'amount_exceeds_key_cap', message: 'Too much.' }) };
+    const refusing: GatewayClient = {
+      ...h0.stub.client,
+      createPayment: async () => ({
+        kind: 'rejected',
+        httpStatus: 422,
+        code: 'amount_exceeds_key_cap',
+        message: 'Too much.',
+      }),
+    };
     const h = harness({ gateway: refusing });
     const d = await makeDrive(h);
     const r = await pay(h.client('198.51.100.24'), d.id);

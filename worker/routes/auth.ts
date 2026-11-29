@@ -21,7 +21,9 @@ export function authRoutes() {
     // committee (their names are on the public drive pages already).
     const users = (
       await db
-        .prepare(`SELECT id, name FROM users WHERE active = 1 AND (? = 1 OR EXISTS (SELECT 1 FROM committee_members m WHERE m.user_id = users.id)) ORDER BY name`)
+        .prepare(
+          `SELECT id, name FROM users WHERE active = 1 AND (? = 1 OR EXISTS (SELECT 1 FROM committee_members m WHERE m.user_id = users.id)) ORDER BY name`,
+        )
         .bind(cfg.demoMode ? 1 : 0)
         .all<Pick<UserRow, 'id' | 'name'>>()
     ).results;
@@ -29,8 +31,18 @@ export function authRoutes() {
     return c.json({
       data: {
         app: appInfo(cfg),
-        login_users: users.map((u) => ({ id: u.id, name: u.name, ...(cfg.demoMode && DEMO_PINS[u.id] ? { demo_pin: DEMO_PINS[u.id] } : {}) })),
-        session: state ? { locked: state.locked, user: publicUser(state.auth.user), drives: state.locked ? [] : await myDrives(db, state.auth.user) } : null,
+        login_users: users.map((u) => ({
+          id: u.id,
+          name: u.name,
+          ...(cfg.demoMode && DEMO_PINS[u.id] ? { demo_pin: DEMO_PINS[u.id] } : {}),
+        })),
+        session: state
+          ? {
+              locked: state.locked,
+              user: publicUser(state.auth.user),
+              drives: state.locked ? [] : await myDrives(db, state.auth.user),
+            }
+          : null,
       },
     });
   });
@@ -53,7 +65,10 @@ export function authRoutes() {
     } catch (e) {
       // A lockout on the lock screen also ends the session: someone else may be trying PINs.
       if (e instanceof ApiError && e.code === 'locked') {
-        await db.prepare('UPDATE sessions SET revoked_at = ? WHERE id = ?').bind(c.var.deps.now(), auth.sessionId).run();
+        await db
+          .prepare('UPDATE sessions SET revoked_at = ? WHERE id = ?')
+          .bind(c.var.deps.now(), auth.sessionId)
+          .run();
         clearCookies(c);
       }
       throw e;
@@ -61,7 +76,13 @@ export function authRoutes() {
     const now = c.var.deps.now();
     await db.batch([
       db.prepare('UPDATE sessions SET last_active_at = ? WHERE id = ?').bind(now, auth.sessionId),
-      auditStmt(db, now, { driveId: null, actorId: auth.user.id, action: 'unlock', subject: auth.user.id, ipHash: c.var.ipHash }),
+      auditStmt(db, now, {
+        driveId: null,
+        actorId: auth.user.id,
+        action: 'unlock',
+        subject: auth.user.id,
+        ipHash: c.var.ipHash,
+      }),
     ]);
     return c.json({ data: { user: publicUser(auth.user), drives: await myDrives(db, auth.user) } });
   });
@@ -78,7 +99,13 @@ export function authRoutes() {
     const now = deps.now();
     await db.batch([
       db.prepare('UPDATE sessions SET revoked_at = ? WHERE id = ?').bind(now, auth.sessionId),
-      auditStmt(db, now, { driveId: null, actorId: auth.user.id, action: 'logout', subject: auth.user.id, ipHash: c.var.ipHash }),
+      auditStmt(db, now, {
+        driveId: null,
+        actorId: auth.user.id,
+        action: 'logout',
+        subject: auth.user.id,
+        ipHash: c.var.ipHash,
+      }),
     ]);
     clearCookies(c);
     return c.json({ data: { ok: true } });

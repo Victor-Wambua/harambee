@@ -12,13 +12,21 @@ export const t = {
     notFoundBody: 'There is nothing at this address. Check the link, or start from the home page.',
     home: 'Home',
   },
-  nav: { home: 'Home', verify: 'Check a receipt', committee: 'Committee', signIn: 'Committee sign in', signOut: 'Sign out' },
+  nav: {
+    home: 'Home',
+    verify: 'Check a receipt',
+    committee: 'Committee',
+    signIn: 'Committee sign in',
+    signOut: 'Sign out',
+  },
   banner: {
     region: 'Notices',
     demoShort: 'Shared demo, resets nightly',
     details: 'Details',
-    demoFull: 'Every person, drive and amount here is invented, and no real money moves. The payment service is a mock. The demo goes back to its start every night, so anything you add disappears.',
-    sandbox: 'Safaricom sandbox. Paying here sends a real prompt to the number entered, for a flat KES 1 test charge. Use only your own number.',
+    demoFull:
+      'Every person, drive and amount here is invented, and no real money moves. The payment service is a mock. The demo goes back to its start every night, so anything you add disappears.',
+    sandbox:
+      'Safaricom sandbox. Paying here sends a real prompt to the number entered, for a flat KES 1 test charge. Use only your own number.',
     unknown: 'This copy is pointed at a payment service Harambee does not recognise. Do not pay.',
     offline: 'You are offline. What you see may be out of date, and nothing can be sent until you are back online.',
     updateReady: 'A new version is ready. Reload to use it.',
@@ -60,32 +68,44 @@ export const t = {
     offline: 'No connection. Check your data or Wi-Fi and try again.',
   },
   roles: { chair: 'Chair', treasurer: 'Treasurer', secretary: 'Secretary', signatory: 'Second signatory' },
-  occasions: { school_fees: 'School fees', wedding: 'Wedding', funeral: 'Funeral', medical: 'Medical bill', other: 'Other' },
+  occasions: {
+    school_fees: 'School fees',
+    wedding: 'Wedding',
+    funeral: 'Funeral',
+    medical: 'Medical bill',
+    other: 'Other',
+  },
   home: {
     title: 'Harambee',
     lead: 'Fundraising drives where promises, money received and spending are written down in one public ledger. Contributors pledge and pay by M-Pesa prompt from one link. Two committee members must agree before any money counts or is spent.',
-    notBank: 'Harambee never holds money. Contributors pay the organiser’s own till or number; Harambee records what the payment service confirms and what the committee agrees was spent.',
+    notBank:
+      'Harambee never holds money. Contributors pay the organiser’s own till or number; Harambee records what the payment service confirms and what the committee agrees was spent.',
     drivesTitle: 'Drives in this demo',
     drivesEmpty: 'No drives yet. Sign in as a committee member to start one.',
     committeeTitle: 'For committees',
-    committeeBody: 'Treasurers and committee members sign in to record cash, propose spending and approve each other’s entries.',
+    committeeBody:
+      'Treasurers and committee members sign in to record cash, propose spending and approve each other’s entries.',
     closedTag: 'Closed',
     heldTag: 'Paused',
-    daysLeft: (n: number) => (n < 0 ? 'Deadline passed' : n === 0 ? 'Last day' : `${n} ${n === 1 ? 'day' : 'days'} left`),
+    daysLeft: (n: number) =>
+      n < 0 ? 'Deadline passed' : n === 0 ? 'Last day' : `${n} ${n === 1 ? 'day' : 'days'} left`,
     ofTarget: (target: string) => `of ${target}`,
   },
   drive: {
     unverified: 'Unverified organiser',
-    unverifiedBody: 'Harambee does not check who runs a drive or whether its story is true. Give only to people you know, and ask the committee before you pay.',
+    unverifiedBody:
+      'Harambee does not check who runs a drive or whether its story is true. Give only to people you know, and ask the committee before you pay.',
     demoBody: 'This is a demo drive with invented people. Nothing here is real.',
     purposeHeading: 'What it is for',
     committeeHeading: 'The committee',
     committeeNote: 'Two of these people must agree before any cash counts or any money is spent.',
     moneyGoesTill: (label: string) => `Contributors pay ${label}. That is the organiser’s own till, not Harambee’s.`,
-    moneyGoesNumber: (label: string) => `Contributors pay ${label}. That is the organiser’s own number, not Harambee’s.`,
+    moneyGoesNumber: (label: string) =>
+      `Contributors pay ${label}. That is the organiser’s own number, not Harambee’s.`,
     receivedOfTarget: (target: string) => `received of ${target}`,
     barLabel: (raised: string, promised: string) => `${raised} received. ${promised} promised and not yet paid.`,
-    promisedLine: (amount: string, count: number) => `${amount} promised by ${count} ${count === 1 ? 'pledge' : 'pledges'}, not yet paid. A pledge is a promise, not money.`,
+    promisedLine: (amount: string, count: number) =>
+      `${amount} promised by ${count} ${count === 1 ? 'pledge' : 'pledges'}, not yet paid. A pledge is a promise, not money.`,
     pledge: 'Pledge',
     pay: 'Pay now',
     ledgerLink: 'Public ledger',
@@ -94,9 +114,11 @@ export const t = {
     recentVia: { mpesa: 'M-Pesa', cash: 'Cash' },
     spentLine: (spent: string, balance: string) => `${spent} spent. ${balance} left.`,
     closedNote: 'This drive is closed. The ledger is frozen and nothing more can be added.',
-    heldNote: 'This drive is paused while reports about it are checked. It is not taking pledges or payments. The ledger stays visible.',
+    heldNote:
+      'This drive is paused while reports about it are checked. It is not taking pledges or payments. The ledger stays visible.',
     deadlinePassedNote: 'The deadline has passed, so new pledges are closed. You can still give.',
-    afterCloseNote: (n: number) => `${n} ${n === 1 ? 'payment' : 'payments'} arrived after closing and ${n === 1 ? 'is' : 'are'} not in the ledger. The committee has been told.`,
+    afterCloseNote: (n: number) =>
+      `${n} ${n === 1 ? 'payment' : 'payments'} arrived after closing and ${n === 1 ? 'is' : 'are'} not in the ledger. The committee has been told.`,
     report: 'Report this drive',
     deadline: (date: string) => `Deadline ${date}`,
   },
@@ -117,7 +139,8 @@ export const t = {
     sending: 'Saving your pledge',
     validName: 'Enter a name to show it, or leave the box unticked.',
     madeTitle: 'Your pledge is recorded',
-    madeBody: (amount: string, date: string) => `You promised ${amount} by ${date}. Keep this link: it is how you come back to pay or take the pledge back.`,
+    madeBody: (amount: string, date: string) =>
+      `You promised ${amount} by ${date}. Keep this link: it is how you come back to pay or take the pledge back.`,
     yourLink: 'Your pledge link',
     savePrompt: 'Save this link or send it to yourself. Nobody else can open it unless you share it.',
     summary: 'Your pledge',
@@ -133,10 +156,12 @@ export const t = {
     paymentsHeading: 'Payments against this pledge',
     withdraw: 'Take back this pledge and erase my details',
     withdrawTitle: 'Take back this pledge?',
-    withdrawBody: 'Your promise is cancelled and your number and name are erased from this pledge. Money you already paid stays in the drive as a gift. This cannot be undone.',
+    withdrawBody:
+      'Your promise is cancelled and your number and name are erased from this pledge. Money you already paid stays in the drive as a gift. This cannot be undone.',
     withdrawConfirm: 'Take it back',
     withdrawnDone: 'Your pledge is cancelled and your details are erased.',
-    erasedClosed: 'Your number and name are erased. The pledge stays in the drive’s final report, without your details.',
+    erasedClosed:
+      'Your number and name are erased. The pledge stays in the drive’s final report, without your details.',
     eraseClosed: 'Erase my number and name',
   },
   pay: {
@@ -144,7 +169,8 @@ export const t = {
     lead: 'You will get a prompt on your phone. Approve it with your M-Pesa PIN. Harambee never sees your PIN.',
     toPledge: (amount: string) => `This pays towards your pledge. ${amount} is still to pay.`,
     amount: 'Amount (KES)',
-    amountHint: (max: string) => `Whole shillings, digits only. One payment can be at most ${max}; pay in parts for more.`,
+    amountHint: (max: string) =>
+      `Whole shillings, digits only. One payment can be at most ${max}; pay in parts for more.`,
     giftNote: 'Anything above your pledge is recorded as a gift.',
     phone: 'Your M-Pesa number',
     phoneHint: '07XXXXXXXX, 01XXXXXXXX or 2547XXXXXXXX.',
@@ -156,7 +182,8 @@ export const t = {
     submit: (amount: string) => `Send the prompt for ${amount}`,
     sending: 'Sending the prompt',
     sandboxTitle: 'Sandbox test',
-    sandboxBody: 'This sends a real prompt to the number you enter. Use only your own number. Whether approving it debits a real wallet has not been checked. Two KES 1 sandbox payments have been completed with a PIN, which is a small sample.',
+    sandboxBody:
+      'This sends a real prompt to the number you enter. Use only your own number. Whether approving it debits a real wallet has not been checked. Two KES 1 sandbox payments have been completed with a PIN, which is a small sample.',
     sandboxStandIn: (asked: string) => `Sandbox test charge: KES 1 stands in for the ${asked} you entered.`,
     sandboxAck: 'I understand this sends a real prompt to the number I entered, and I am using my own number',
     sandboxAckNeeded: 'Tick the box to continue.',
@@ -182,15 +209,18 @@ export const t = {
     requestingTitle: 'Sending the request',
     requestingBody: 'Asking M-Pesa to send the prompt. Keep this page open.',
     noAnswerTitle: 'No answer yet',
-    noAnswerBody: 'We have not heard back from the payment service. Nothing has been taken. We keep trying with the same request, so you will not be asked twice.',
+    noAnswerBody:
+      'We have not heard back from the payment service. Nothing has been taken. We keep trying with the same request, so you will not be asked twice.',
     noAnswerRetry: 'Try now',
     pendingTitle: 'Check your phone',
-    pendingBody: (amount: string) => `A prompt for ${amount} is on its way to your phone. Enter your M-Pesa PIN to approve it.`,
+    pendingBody: (amount: string) =>
+      `A prompt for ${amount} is on its way to your phone. Enter your M-Pesa PIN to approve it.`,
     pendingCountdown: (left: string) => `The prompt waits for about ${left} more.`,
     pendingSettling: 'The time is up. Checking the result with M-Pesa.',
     pendingWrong: 'Not what you expected, or no prompt? Do not approve it. Close this page.',
     confirmingTitle: 'Confirming',
-    confirmingBody: 'M-Pesa says you approved. We are checking that with M-Pesa before we call it paid. This can take up to 30 seconds.',
+    confirmingBody:
+      'M-Pesa says you approved. We are checking that with M-Pesa before we call it paid. This can take up to 30 seconds.',
     paidTitle: 'Paid',
     paidBody: (amount: string, drive: string) => `Your ${amount} to “${drive}” is recorded in the public ledger.`,
     pledgeLeft: (left: string) => `Still to pay on your pledge: ${left}.`,
@@ -202,14 +232,18 @@ export const t = {
     cancelledTitle: 'You cancelled the prompt',
     cancelledBody: 'Nothing was taken. You can try again.',
     timedOutTitle: 'The prompt timed out',
-    timedOutBody: 'No answer came in time. If you approved it a moment ago, wait: we keep checking for a few minutes. Otherwise nothing was taken.',
+    timedOutBody:
+      'No answer came in time. If you approved it a moment ago, wait: we keep checking for a few minutes. Otherwise nothing was taken.',
     needsReviewTitle: 'The committee is checking this payment',
-    needsReviewBody: 'We could not confirm this payment with certainty. It is not in the ledger yet. If money left your account, keep the M-Pesa message and tell the committee; they will check it against the organiser’s statement.',
-    needsReviewUnreachable: 'We could not reach the payment service, so we do not know whether a prompt was sent. If money left your account, keep the M-Pesa message and tell the committee.',
+    needsReviewBody:
+      'We could not confirm this payment with certainty. It is not in the ledger yet. If money left your account, keep the M-Pesa message and tell the committee; they will check it against the organiser’s statement.',
+    needsReviewUnreachable:
+      'We could not reach the payment service, so we do not know whether a prompt was sent. If money left your account, keep the M-Pesa message and tell the committee.',
     recordedTitle: 'The committee has noted this payment',
     recordedBody: 'A committee member saw it on the organiser’s statement. It counts once a second member approves it.',
     afterCloseTitle: 'The drive had closed',
-    afterCloseBody: 'Your payment went through after the drive closed, so it is not in the ledger. The committee has been told and will deal with it: usually the organiser returns it. Keep the M-Pesa message.',
+    afterCloseBody:
+      'Your payment went through after the drive closed, so it is not in the ledger. The committee has been told and will deal with it: usually the organiser returns it. Keep the M-Pesa message.',
     retry: 'Try again',
     backToDrive: 'Back to the drive',
   },
@@ -227,7 +261,8 @@ export const t = {
     none: 'None',
     erase: 'Erase my number and name from this payment',
     eraseTitle: 'Erase your details?',
-    eraseBody: 'Your number and name are erased from this payment. The money stays in the ledger, and this receipt stays valid. This cannot be undone.',
+    eraseBody:
+      'Your number and name are erased from this payment. The money stays in the ledger, and this receipt stays valid. This cannot be undone.',
     eraseConfirm: 'Erase my details',
     erased: 'Your number and name are erased.',
     nothingToErase: 'There was nothing left to erase.',
@@ -270,9 +305,11 @@ export const t = {
     reportReturned: 'Returned to the organiser',
     reportCarried: (to: string) => `Carried to: ${to}`,
     reportPledged: 'Promised by pledges',
-    reportUnfulfilled: (n: number, amount: string) => `${n} ${n === 1 ? 'pledge' : 'pledges'} not fulfilled (${amount})`,
+    reportUnfulfilled: (n: number, amount: string) =>
+      `${n} ${n === 1 ? 'pledge' : 'pledges'} not fulfilled (${amount})`,
     reportGifts: 'Given beyond pledges',
-    reportAfterClose: (n: number, amount: string) => `${n} ${n === 1 ? 'payment' : 'payments'} (${amount}) arrived after closing and are not in this ledger`,
+    reportAfterClose: (n: number, amount: string) =>
+      `${n} ${n === 1 ? 'payment' : 'payments'} (${amount}) arrived after closing and are not in this ledger`,
     closedOn: (date: string) => `Closed ${date}`,
     mpesaIn: 'M-Pesa in',
     cashIn: 'Cash in',
@@ -284,7 +321,12 @@ export const t = {
     title: 'Report this drive',
     lead: 'Tell us if this drive looks fake, is not run by the person named, or has wrong details. Several different people must report before a drive is paused, and the operator then looks at it. We keep a hash of your connection, not who you are.',
     reason: 'What is wrong?',
-    reasons: { fake: 'It looks fake or a scam', not_the_organiser: 'It is not run by the person it names', wrong_details: 'The details are wrong', other: 'Something else' },
+    reasons: {
+      fake: 'It looks fake or a scam',
+      not_the_organiser: 'It is not run by the person it names',
+      wrong_details: 'The details are wrong',
+      other: 'Something else',
+    },
     note: 'Anything to add',
     send: 'Send the report',
     thanks: 'Thank you. The report is recorded.',
@@ -375,9 +417,12 @@ export const t = {
     reject: 'Reject',
     decideApprove: 'Approve this?',
     decideReject: 'Reject this?',
-    approveCashBody: (amount: string, by: string) => `Approving counts ${amount} (from ${by}) as received in the public ledger. It cannot be undone.`,
-    approveSpendBody: (amount: string, payee: string) => `Approving records ${amount} as spent on ${payee} in the public ledger. It cannot be undone, and it cannot take the balance below zero.`,
-    approveCloseBody: 'Approving closes the drive for good. The ledger freezes and the balance is recorded as returned or carried. It cannot be undone.',
+    approveCashBody: (amount: string, by: string) =>
+      `Approving counts ${amount} (from ${by}) as received in the public ledger. It cannot be undone.`,
+    approveSpendBody: (amount: string, payee: string) =>
+      `Approving records ${amount} as spent on ${payee} in the public ledger. It cannot be undone, and it cannot take the balance below zero.`,
+    approveCloseBody:
+      'Approving closes the drive for good. The ledger freezes and the balance is recorded as returned or carried. It cannot be undone.',
     rejectBody: 'The entry will not count. It stays visible as rejected.',
     approved: 'Approved.',
     rejected: 'Rejected.',
@@ -474,10 +519,30 @@ export const t = {
     submit: 'Start the drive',
     creating: 'Starting the drive',
     templates_: {
-      school_fees: { title: 'Bursary fund for first-term fees', purpose: 'Fees for students whose families cannot meet the first-term bill. The committee pays the school directly and shows each receipt in the ledger.', occasion: 'school_fees' },
-      wedding: { title: 'Wedding contribution', purpose: 'Help towards the costs of a wedding: the venue, food and travel. The committee pays suppliers directly and shows each receipt in the ledger.', occasion: 'wedding' },
-      funeral: { title: 'Funeral costs', purpose: 'Help towards funeral costs for a family in our community. The committee pays suppliers directly and shows each receipt in the ledger.', occasion: 'funeral' },
-      medical: { title: 'Hospital bill', purpose: 'Help towards a hospital bill. The committee pays the hospital directly and shows each receipt in the ledger. No diagnosis or photos are shown here.', occasion: 'medical' },
+      school_fees: {
+        title: 'Bursary fund for first-term fees',
+        purpose:
+          'Fees for students whose families cannot meet the first-term bill. The committee pays the school directly and shows each receipt in the ledger.',
+        occasion: 'school_fees',
+      },
+      wedding: {
+        title: 'Wedding contribution',
+        purpose:
+          'Help towards the costs of a wedding: the venue, food and travel. The committee pays suppliers directly and shows each receipt in the ledger.',
+        occasion: 'wedding',
+      },
+      funeral: {
+        title: 'Funeral costs',
+        purpose:
+          'Help towards funeral costs for a family in our community. The committee pays suppliers directly and shows each receipt in the ledger.',
+        occasion: 'funeral',
+      },
+      medical: {
+        title: 'Hospital bill',
+        purpose:
+          'Help towards a hospital bill. The committee pays the hospital directly and shows each receipt in the ledger. No diagnosis or photos are shown here.',
+        occasion: 'medical',
+      },
     },
   },
   operator: {
@@ -487,7 +552,8 @@ export const t = {
     tokenHint: 'At least 16 characters.',
     open: 'Open the controls',
     resetHeading: 'Reset the demo',
-    resetBody: 'Deletes every drive and everything under it, and makes the two sample drives again. The audit log is kept.',
+    resetBody:
+      'Deletes every drive and everything under it, and makes the two sample drives again. The audit log is kept.',
     reset: 'Reset the demo',
     resetTitle: 'Reset the demo now?',
     resetConfirm: 'Reset the demo',

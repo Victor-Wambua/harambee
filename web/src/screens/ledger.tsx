@@ -5,7 +5,13 @@ import { t } from '../strings';
 import { A, ErrorNote, Field, Loaded, Money, StatusMark, errorText, useLoad, useTitle } from '../ui';
 
 const typeLabel = (type: string): string =>
-  type === 'M-Pesa in' ? t.ledger.mpesaIn : type === 'Cash in' ? t.ledger.cashIn : type === 'Spent' ? t.ledger.spentType : t.ledger.closing;
+  type === 'M-Pesa in'
+    ? t.ledger.mpesaIn
+    : type === 'Cash in'
+      ? t.ledger.cashIn
+      : type === 'Spent'
+        ? t.ledger.spentType
+        : t.ledger.closing;
 
 /** Entries beyond this many are grouped under "Earlier entries", collapsed, so a long ledger does not bury the latest. */
 const RECENT = 12;
@@ -86,7 +92,9 @@ function LedgerBody(props: { l: LedgerInfo }) {
       <h1 tabIndex={-1}>{t.ledger.title}</h1>
       <p>{t.ledger.lead}</p>
       <p>
-        <StatusMark kind={l.reconciles ? 'ok' : 'bad'}>{l.reconciles ? t.ledger.reconciles : t.ledger.notReconciled}</StatusMark>
+        <StatusMark kind={l.reconciles ? 'ok' : 'bad'}>
+          {l.reconciles ? t.ledger.reconciles : t.ledger.notReconciled}
+        </StatusMark>
       </p>
 
       <dl class="tally">
@@ -108,7 +116,8 @@ function LedgerBody(props: { l: LedgerInfo }) {
         </div>
       </dl>
       <p class="small muted">
-        {t.ledger.mpesa} <span class="nowrap">{kes(tt.mpesa)}</span> · {t.ledger.cash} <span class="nowrap">{kes(tt.cash)}</span>
+        {t.ledger.mpesa} <span class="nowrap">{kes(tt.mpesa)}</span> · {t.ledger.cash}{' '}
+        <span class="nowrap">{kes(tt.cash)}</span>
         {l.drive.status === 'closed' && l.drive.closed_at && <> · {t.ledger.closedOn(whenYear(l.drive.closed_at))}</>}
       </p>
 
@@ -145,7 +154,8 @@ function LedgerBody(props: { l: LedgerInfo }) {
             </dd>
             <dt>{t.ledger.reportDisposed}</dt>
             <dd>
-              <Money value={r.balance_disposed} /> · {r.disposition === 'carried' ? t.ledger.reportCarried(r.carried_to ?? '') : t.ledger.reportReturned}
+              <Money value={r.balance_disposed} /> ·{' '}
+              {r.disposition === 'carried' ? t.ledger.reportCarried(r.carried_to ?? '') : t.ledger.reportReturned}
             </dd>
             <dt>{t.ledger.reportPledged}</dt>
             <dd>
@@ -157,7 +167,9 @@ function LedgerBody(props: { l: LedgerInfo }) {
             </dd>
           </dl>
           <p>{t.ledger.reportUnfulfilled(r.pledges_unfulfilled, kes(r.pledges_unfulfilled_amount))}</p>
-          {r.received_after_close.count > 0 && <p>{t.ledger.reportAfterClose(r.received_after_close.count, kes(r.received_after_close.amount))}</p>}
+          {r.received_after_close.count > 0 && (
+            <p>{t.ledger.reportAfterClose(r.received_after_close.count, kes(r.received_after_close.amount))}</p>
+          )}
         </section>
       )}
 
@@ -201,7 +213,10 @@ export function ReportPage(props: { id: string }) {
     setState('busy');
     setError(null);
     try {
-      const r = await api<{ held: boolean }>('POST', `/api/pub/drives/${props.id}/report`, { reason, note: note.trim() || undefined });
+      const r = await api<{ held: boolean }>('POST', `/api/pub/drives/${props.id}/report`, {
+        reason,
+        note: note.trim() || undefined,
+      });
       setState(r.held ? 'held' : 'sent');
     } catch (err) {
       setState('idle');
@@ -234,7 +249,17 @@ export function ReportPage(props: { id: string }) {
                   ))}
                 </fieldset>
                 <Field id="report-note" label={t.report.note} optional>
-                  {(aria) => <input {...aria} type="text" maxLength={200} autoComplete="off" enterKeyHint="send" value={note} onInput={(e) => setNote((e.target as HTMLInputElement).value)} />}
+                  {(aria) => (
+                    <input
+                      {...aria}
+                      type="text"
+                      maxLength={200}
+                      autoComplete="off"
+                      enterKeyHint="send"
+                      value={note}
+                      onInput={(e) => setNote((e.target as HTMLInputElement).value)}
+                    />
+                  )}
                 </Field>
                 <ErrorNote error={error} />
                 <button type="submit" class="btn btn-primary btn-block" disabled={state === 'busy'}>

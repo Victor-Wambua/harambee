@@ -62,9 +62,21 @@ export function allocate(
     const fulfilled = Math.min(pl.amount, paid);
     const active = pl.status === 'active';
     const remaining = active ? pl.amount - fulfilled : 0;
-    const state: PledgeState = !active ? 'withdrawn' : fulfilled >= pl.amount ? 'fulfilled' : fulfilled > 0 ? 'partly' : 'unpaid';
+    const state: PledgeState = !active
+      ? 'withdrawn'
+      : fulfilled >= pl.amount
+        ? 'fulfilled'
+        : fulfilled > 0
+          ? 'partly'
+          : 'unpaid';
     const timing: PledgeTiming =
-      remaining === 0 ? 'none' : pl.promiseDate < today ? 'overdue' : pl.promiseDate === today ? 'due_today' : 'upcoming';
+      remaining === 0
+        ? 'none'
+        : pl.promiseDate < today
+          ? 'overdue'
+          : pl.promiseDate === today
+            ? 'due_today'
+            : 'upcoming';
     if (active) totals.pledged += pl.amount;
     totals.fulfilled += fulfilled;
     totals.outstanding += remaining;

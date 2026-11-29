@@ -11,7 +11,10 @@ describe('rate limits', () => {
     const results: number[] = [];
     for (let i = 0; i < LIMITS.paymentsPerPhone.max + 1; i++) {
       // Each attempt settles first, so the one-open-prompt guard does not get in the way.
-      const r = await pay(h.client(`203.0.113.${i + 1}`), i % 2 ? a.id : b.id, { phone, scenario: 'insufficient_funds' });
+      const r = await pay(h.client(`203.0.113.${i + 1}`), i % 2 ? a.id : b.id, {
+        phone,
+        scenario: 'insufficient_funds',
+      });
       results.push(r.status);
       h.advance(20_000);
       await h.client().get(`/api/pub/contributions/${r.body.data?.id ?? 'con_000000000000000000000000'}`);
@@ -26,7 +29,8 @@ describe('rate limits', () => {
     const h = harness();
     const d = await makeDrive(h);
     let last = 0;
-    for (let i = 0; i < LIMITS.paymentsPerDrive.max + 1; i++) last = (await pay(h.client(`198.18.${Math.floor(i / 200)}.${(i % 200) + 1}`), d.id)).status;
+    for (let i = 0; i < LIMITS.paymentsPerDrive.max + 1; i++)
+      last = (await pay(h.client(`198.18.${Math.floor(i / 200)}.${(i % 200) + 1}`), d.id)).status;
     expect(last).toBe(429);
   });
 
@@ -48,7 +52,8 @@ describe('rate limits', () => {
     expect(last).toBe(429);
     const e = await makeDrive(h);
     let lastDrive = 0;
-    for (let i = 0; i < LIMITS.pledgesPerDrive.max + 1; i++) lastDrive = (await pledge(h.client(`10.9.${Math.floor(i / 200)}.${(i % 200) + 1}`), e.id)).status;
+    for (let i = 0; i < LIMITS.pledgesPerDrive.max + 1; i++)
+      lastDrive = (await pledge(h.client(`10.9.${Math.floor(i / 200)}.${(i % 200) + 1}`), e.id)).status;
     expect(lastDrive).toBe(429);
   });
 });

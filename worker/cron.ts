@@ -19,11 +19,15 @@ export async function runCron(env: Env, deps: Deps): Promise<{ checked: number }
   // per Nairobi day, in the first run after midnight, and a new one is seeded by its first run.
   await maybeNightlyReset({ db, cfg, now: deps.now, ipHash: 'cron' });
   const open = await db
-    .prepare(`SELECT * FROM contributions WHERE status IN ('requesting', 'pending') AND last_checked_at < ? ORDER BY last_checked_at LIMIT 25`)
+    .prepare(
+      `SELECT * FROM contributions WHERE status IN ('requesting', 'pending') AND last_checked_at < ? ORDER BY last_checked_at LIMIT 25`,
+    )
     .bind(now - 20_000)
     .all<ContributionRow>();
   const late = await db
-    .prepare(`SELECT * FROM contributions WHERE status = 'timed_out' AND settled_at > ? AND last_checked_at < ? ORDER BY last_checked_at LIMIT 10`)
+    .prepare(
+      `SELECT * FROM contributions WHERE status = 'timed_out' AND settled_at > ? AND last_checked_at < ? ORDER BY last_checked_at LIMIT 10`,
+    )
     .bind(now - LATE_WATCH_MS, now - 60_000)
     .all<ContributionRow>();
   let checked = 0;

@@ -4,7 +4,10 @@ import { runCron } from '../worker/cron';
 import { AFTER_CLOSE_TTL_MS, PHONE_ENC_TTL_MS, PHONE_HASH_TTL_MS } from '../worker/services/retention';
 import { closeDrive, fund, harness, makeDrive, paid, pay, pledge } from './helpers';
 
-const row = <T>(sql: string, ...a: unknown[]) => env.DB.prepare(sql).bind(...a).first<T>();
+const row = <T>(sql: string, ...a: unknown[]) =>
+  env.DB.prepare(sql)
+    .bind(...a)
+    .first<T>();
 const NOT_DEMO = { env: { DEMO_MODE: 'false' } };
 
 describe('data retention', () => {
@@ -45,11 +48,19 @@ describe('data retention', () => {
     await closeDrive(d);
     h.advance(AFTER_CLOSE_TTL_MS - 86_400_000);
     await runCron(h.env, h.deps);
-    expect((await row<any>('SELECT phone_masked FROM pledges WHERE id = ?', p.body.data.id))!.phone_masked).toBeTruthy();
+    expect(
+      (await row<any>('SELECT phone_masked FROM pledges WHERE id = ?', p.body.data.id))!.phone_masked,
+    ).toBeTruthy();
     h.advance(2 * 86_400_000);
     await runCron(h.env, h.deps);
-    expect(await row('SELECT phone_hash, phone_masked FROM pledges WHERE id = ?', p.body.data.id)).toEqual({ phone_hash: null, phone_masked: null });
-    expect(await row('SELECT phone_hash, phone_masked FROM contributions WHERE id = ?', payment)).toEqual({ phone_hash: null, phone_masked: null });
+    expect(await row('SELECT phone_hash, phone_masked FROM pledges WHERE id = ?', p.body.data.id)).toEqual({
+      phone_hash: null,
+      phone_masked: null,
+    });
+    expect(await row('SELECT phone_hash, phone_masked FROM contributions WHERE id = ?', payment)).toEqual({
+      phone_hash: null,
+      phone_masked: null,
+    });
     expect((await row<any>('SELECT name FROM pledges WHERE id = ?', p.body.data.id))!.name).toBe('Kept Name'); // the name the pledger chose to show stays
     expect((await row<any>('SELECT COUNT(*) AS n FROM ledger_entries WHERE drive_id = ?', d.id))!.n).toBeGreaterThan(0);
   });
@@ -60,15 +71,24 @@ describe('data retention', () => {
     const p = await pledge(h.client(), d.id, { amount: 900, name: 'Gone', show_name: true });
     await closeDrive(d);
     const before = (await h.client().get(`/api/pub/drives/${d.id}/ledger`)).body.data.report;
-    expect((await h.client().post(`/api/pub/pledges/${p.body.data.id}/withdraw`)).body.data).toEqual({ withdrawn: false, erased: true });
+    expect((await h.client().post(`/api/pub/pledges/${p.body.data.id}/withdraw`)).body.data).toEqual({
+      withdrawn: false,
+      erased: true,
+    });
     expect((await h.client().get(`/api/pub/drives/${d.id}/ledger`)).body.data.report).toEqual(before);
     expect(before).toMatchObject({ pledges_unfulfilled: 1, pledges_unfulfilled_amount: 900 });
-    expect(await row('SELECT status, name, phone_hash FROM pledges WHERE id = ?', p.body.data.id)).toEqual({ status: 'active', name: null, phone_hash: null });
+    expect(await row('SELECT status, name, phone_hash FROM pledges WHERE id = ?', p.body.data.id)).toEqual({
+      status: 'active',
+      name: null,
+      phone_hash: null,
+    });
   });
 
   it('prunes old rate counters', async () => {
     const h = harness(NOT_DEMO);
-    await env.DB.prepare('INSERT INTO rate_limits (bucket, at) VALUES (?, ?)').bind('old', h.clock.now - 25 * 3_600_000).run();
+    await env.DB.prepare('INSERT INTO rate_limits (bucket, at) VALUES (?, ?)')
+      .bind('old', h.clock.now - 25 * 3_600_000)
+      .run();
     await runCron(h.env, h.deps);
     expect((await row<any>(`SELECT COUNT(*) AS n FROM rate_limits WHERE bucket = 'old'`))!.n).toBe(0);
   });

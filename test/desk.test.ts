@@ -11,8 +11,14 @@ describe('the committee desk', () => {
     await paid(h, d.id, { amount: 1000, pledge_id: a.body.data.id });
     await paid(h, d.id, { amount: 1000, pledge_id: b.body.data.id });
     const desk = (await (await d.as('treasurer')).get(`/api/d/${d.id}/desk`)).body.data;
-    expect(Object.fromEntries(desk.pledges.map((p: any) => [p.who, p.state]))).toMatchObject({ Alpha: 'partly', Beta: 'fulfilled' });
-    expect(desk.pledges.find((p: any) => p.who.startsWith('07'))).toMatchObject({ state: 'unpaid', masked: expect.stringMatching(/^07\*\* \*\*\* 003$/) });
+    expect(Object.fromEntries(desk.pledges.map((p: any) => [p.who, p.state]))).toMatchObject({
+      Alpha: 'partly',
+      Beta: 'fulfilled',
+    });
+    expect(desk.pledges.find((p: any) => p.who.startsWith('07'))).toMatchObject({
+      state: 'unpaid',
+      masked: expect.stringMatching(/^07\*\* \*\*\* 003$/),
+    });
     const pub = JSON.stringify((await h.client().get(`/api/pub/drives/${d.id}`)).body);
     expect(pub).not.toContain('Alpha');
     expect(pub).not.toMatch(/07\*\* \*\*\*/);
@@ -46,7 +52,9 @@ describe('the committee desk', () => {
     for (const part of ['KES 1,500', 'Wambui', `/p/${p.body.data.id}`]) expect(r.body.data.text).toContain(part);
     expect(r.body.data.text).not.toMatch(/0711555444|711555444/);
     expect(r.body.data.text).not.toMatch(/owe|!/);
-    expect((await (await d.as('chair')).post(`/api/d/${d.id}/reminders`, { pledge_id: p.body.data.id })).status).toBe(403);
+    expect((await (await d.as('chair')).post(`/api/d/${d.id}/reminders`, { pledge_id: p.body.data.id })).status).toBe(
+      403,
+    );
     await paid(h, d.id, { amount: 1500, pledge_id: p.body.data.id });
     expect((await t.post(`/api/d/${d.id}/reminders`, { pledge_id: p.body.data.id })).status).toBe(409);
     expect((await t.post(`/api/d/${d.id}/reminders`, { pledge_id: 'aaaaaaaaaaaaaaaaaaaa' })).status).toBe(404);
@@ -58,7 +66,8 @@ describe('the committee desk', () => {
     await fund(d, 2000);
     await paid(h, d.id, { amount: 500 });
     const figures = [];
-    for (const role of ['chair', 'treasurer', 'secretary', 'signatory'] as const) figures.push((await (await d.as(role)).get(`/api/d/${d.id}/desk`)).body.data.money);
+    for (const role of ['chair', 'treasurer', 'secretary', 'signatory'] as const)
+      figures.push((await (await d.as(role)).get(`/api/d/${d.id}/desk`)).body.data.money);
     for (const f of figures) expect(f).toEqual(figures[0]);
     expect(figures[0]).toMatchObject({ raised: 2500, cash: 2000, mpesa: 500, balance: 2500 });
   });
@@ -74,7 +83,12 @@ describe('creating a drive', () => {
     deadline: '2026-12-30',
     payoutKind: 'number',
     payoutLabel: 'Phone 0700 000 000 (test)',
-    committee: { chair: d.users.chair.id, treasurer: d.users.treasurer.id, secretary: d.users.secretary.id, signatory: d.users.signatory.id },
+    committee: {
+      chair: d.users.chair.id,
+      treasurer: d.users.treasurer.id,
+      secretary: d.users.secretary.id,
+      signatory: d.users.signatory.id,
+    },
     ...over,
   });
 

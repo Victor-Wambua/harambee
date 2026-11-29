@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { api, ApiError, type PaymentInfo, type PledgeInfo, type ReceiptInfo, type Stage, type VerifyInfo } from '../api';
+import {
+  api,
+  ApiError,
+  type PaymentInfo,
+  type PledgeInfo,
+  type ReceiptInfo,
+  type Stage,
+  type VerifyInfo,
+} from '../api';
 import { kes, mmss, whenYear } from '../format';
 import { go } from '../router';
 import { t } from '../strings';
@@ -10,7 +18,19 @@ const nextDelay = (unchanged: number): number => Math.min(1500 + unchanged * 500
 
 function stageTitle(stage: Stage): string {
   const s = t.status;
-  return { requesting: s.requestingTitle, no_answer: s.noAnswerTitle, pending: s.pendingTitle, confirming: s.confirmingTitle, paid: s.paidTitle, failed: s.failedTitle, cancelled: s.cancelledTitle, timed_out: s.timedOutTitle, needs_review: s.needsReviewTitle, after_close: s.afterCloseTitle, recorded: s.recordedTitle }[stage];
+  return {
+    requesting: s.requestingTitle,
+    no_answer: s.noAnswerTitle,
+    pending: s.pendingTitle,
+    confirming: s.confirmingTitle,
+    paid: s.paidTitle,
+    failed: s.failedTitle,
+    cancelled: s.cancelledTitle,
+    timed_out: s.timedOutTitle,
+    needs_review: s.needsReviewTitle,
+    after_close: s.afterCloseTitle,
+    recorded: s.recordedTitle,
+  }[stage];
 }
 
 /** Follows one payment until the gateway has settled it. Polling pauses while the page is hidden. */
@@ -57,7 +77,9 @@ function Status(props: { p: PaymentInfo; setPayment: (p: PaymentInfo) => void })
         if (stopped) return;
         let next = nextDelay(unchanged.current);
         try {
-          const fresh = await api<PaymentInfo>('GET', `/api/pub/contributions/${p.id}`, undefined, { background: true });
+          const fresh = await api<PaymentInfo>('GET', `/api/pub/contributions/${p.id}`, undefined, {
+            background: true,
+          });
           unchanged.current = fresh.stage === last.current ? unchanged.current + 1 : 0;
           last.current = fresh.stage;
           if (!stopped) props.setPayment(fresh);
@@ -79,7 +101,8 @@ function Status(props: { p: PaymentInfo; setPayment: (p: PaymentInfo) => void })
   useEffect(() => {
     panel.current?.scrollIntoView({ block: 'start' });
     panel.current?.querySelector('h1')?.focus();
-    if (p.stage === 'paid' && p.pledge_id) api<PledgeInfo>('GET', `/api/pub/pledges/${p.pledge_id}`).then(setPledge, () => undefined);
+    if (p.stage === 'paid' && p.pledge_id)
+      api<PledgeInfo>('GET', `/api/pub/pledges/${p.pledge_id}`).then(setPledge, () => undefined);
   }, [p.stage]);
 
   async function retryNow() {
@@ -102,7 +125,10 @@ function Status(props: { p: PaymentInfo; setPayment: (p: PaymentInfo) => void })
   const retry = (
     <div class="actions">
       {p.can_retry && (
-        <A href={`/d/${drive.id}/pay${p.pledge_id ? `?pledge=${p.pledge_id}&amount=${p.list_amount}` : `?amount=${p.list_amount}`}`} class="btn btn-primary">
+        <A
+          href={`/d/${drive.id}/pay${p.pledge_id ? `?pledge=${p.pledge_id}&amount=${p.list_amount}` : `?amount=${p.list_amount}`}`}
+          class="btn btn-primary"
+        >
           {t.status.retry}
         </A>
       )}
@@ -178,7 +204,9 @@ function Status(props: { p: PaymentInfo; setPayment: (p: PaymentInfo) => void })
       body = (
         <>
           <p>{t.status.failedBody}</p>
-          {p.result_desc && <p class="small muted">{t.status.failedWhy(p.result_desc.replace(/\s*\(illustrative\)\s*$/i, ''))}</p>}
+          {p.result_desc && (
+            <p class="small muted">{t.status.failedWhy(p.result_desc.replace(/\s*\(illustrative\)\s*$/i, ''))}</p>
+          )}
           {retry}
         </>
       );
@@ -308,7 +336,16 @@ export function ReceiptPage(props: { id: string }) {
                 {t.receipt.erase}
               </button>
             </p>
-            <Confirm open={confirm} title={t.receipt.eraseTitle} yes={t.receipt.eraseConfirm} no={t.common.cancel} danger busy={busy} onYes={erase} onNo={() => setConfirm(false)}>
+            <Confirm
+              open={confirm}
+              title={t.receipt.eraseTitle}
+              yes={t.receipt.eraseConfirm}
+              no={t.common.cancel}
+              danger
+              busy={busy}
+              onYes={erase}
+              onNo={() => setConfirm(false)}
+            >
               <p>{t.receipt.eraseBody}</p>
             </Confirm>
           </>
@@ -359,7 +396,19 @@ export function VerifyPage(props: { code: string | null }) {
         noValidate
       >
         <Field id="code" label={t.verify.code} hint={t.verify.codeHint} error={error}>
-          {(aria) => <input {...aria} type="text" autoComplete="off" autoCapitalize="characters" spellcheck={false} enterKeyHint="search" maxLength={20} value={code} onInput={(e) => setCode((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellcheck={false}
+              enterKeyHint="search"
+              maxLength={20}
+              value={code}
+              onInput={(e) => setCode((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <button type="submit" class="btn btn-primary btn-block" disabled={busy || !code.trim()}>
           {t.verify.submit}

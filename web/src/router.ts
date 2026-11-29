@@ -26,7 +26,22 @@ export function useRoute(): Route {
 
 export type Match =
   | { name: 'home' }
-  | { name: 'drive' | 'pledge' | 'pay' | 'ledger' | 'report' | 'pledgePage' | 'payment' | 'receipt' | 'driveDesk' | 'cash' | 'spend' | 'close'; id: string }
+  | {
+      name:
+        | 'drive'
+        | 'pledge'
+        | 'pay'
+        | 'ledger'
+        | 'report'
+        | 'pledgePage'
+        | 'payment'
+        | 'receipt'
+        | 'driveDesk'
+        | 'cash'
+        | 'spend'
+        | 'close';
+      id: string;
+    }
   | { name: 'verify'; code: string | null }
   | { name: 'signIn' | 'desk' | 'newDrive' | 'operator' | 'notFound' };
 
@@ -64,4 +79,16 @@ export function match(path: string): Match {
 
 /** Routes anyone can open with a link: no sign-in. */
 export const isPublic = (m: Match): boolean =>
-  ['home', 'drive', 'pledge', 'pay', 'ledger', 'report', 'pledgePage', 'payment', 'receipt', 'verify', 'notFound'].includes(m.name);
+  [
+    'home',
+    'drive',
+    'pledge',
+    'pay',
+    'ledger',
+    'report',
+    'pledgePage',
+    'payment',
+    'receipt',
+    'verify',
+    'notFound',
+  ].includes(m.name);

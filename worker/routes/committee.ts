@@ -17,10 +17,16 @@ import { countedPayments } from '../services/state';
 import type { AppEnv } from '../types';
 import { payCtx } from './public';
 
-const driveCtx = (c: Context<AppEnv>): DriveCtx => ({ db: c.env.DB, cfg: c.var.cfg, now: c.var.deps.now, ipHash: c.var.ipHash });
+const driveCtx = (c: Context<AppEnv>): DriveCtx => ({
+  db: c.env.DB,
+  cfg: c.var.cfg,
+  now: c.var.deps.now,
+  ipHash: c.var.ipHash,
+});
 
 const decisionOf = (body: Record<string, unknown>): Decision => {
-  if (body.decision !== 'approve' && body.decision !== 'reject') throw new ApiError(422, 'validation_error', 'Choose approve or reject.', 'decision');
+  if (body.decision !== 'approve' && body.decision !== 'reject')
+    throw new ApiError(422, 'validation_error', 'Choose approve or reject.', 'decision');
   return body.decision;
 };
 
@@ -84,7 +90,10 @@ export function committeeRoutes() {
 
   r.post('/d/:id/closure', async (c) => {
     const body = await readJson(c.req.raw);
-    const closure = await proposeClosure(driveCtx(c), c.var.seat, { disposition: body.disposition, carried_to: body.carried_to });
+    const closure = await proposeClosure(driveCtx(c), c.var.seat, {
+      disposition: body.disposition,
+      carried_to: body.carried_to,
+    });
     return c.json({ data: { id: closure.id, status: closure.status } }, 201);
   });
 
@@ -118,11 +127,32 @@ export function committeeRoutes() {
     const p = await getPledge(db, id);
     if (!p || p.drive_id !== drive.id || p.status !== 'active') throw new ApiError(404, 'not_found', 'No such pledge.');
     const paid = await countedPayments(db, drive.id);
-    const view = allocate([{ id: p.id, amount: p.amount, promiseDate: p.promise_date, status: p.status }], paid.filter((x) => x.pledgeId === p.id), nairobiDate(c.var.deps.now())).pledges[0]!;
+    const view = allocate(
+      [{ id: p.id, amount: p.amount, promiseDate: p.promise_date, status: p.status }],
+      paid.filter((x) => x.pledgeId === p.id),
+      nairobiDate(c.var.deps.now()),
+    ).pledges[0]!;
     if (view.remaining === 0) throw new ApiError(409, 'nothing_due', 'This pledge is fully paid.');
-    await db.batch([auditStmt(db, c.var.deps.now(), { driveId: drive.id, actorId: member.user_id, action: 'reminder_drafted', subject: p.id, ipHash: c.var.ipHash })]);
+    await db.batch([
+      auditStmt(db, c.var.deps.now(), {
+        driveId: drive.id,
+        actorId: member.user_id,
+        action: 'reminder_drafted',
+        subject: p.id,
+        ipHash: c.var.ipHash,
+      }),
+    ]);
     return c.json({
-      data: { text: reminderText({ name: p.name, title: drive.title, remaining: view.remaining, promiseDate: p.promise_date, url: `${new URL(c.req.url).origin}/p/${p.id}` }), sent: false },
+      data: {
+        text: reminderText({
+          name: p.name,
+          title: drive.title,
+          remaining: view.remaining,
+          promiseDate: p.promise_date,
+          url: `${new URL(c.req.url).origin}/p/${p.id}`,
+        }),
+        sent: false,
+      },
     });
   });
 

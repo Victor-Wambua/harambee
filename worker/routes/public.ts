@@ -2,7 +2,14 @@
 import { Hono, type Context } from 'hono';
 import { REPORT_REASONS, type ReportReason } from '../domain/report-hold';
 import { ApiError, clientKey, readJson, str } from '../lib/http';
-import { getContribution, isContributionId, progressContribution, resendNow, startContribution, type PayCtx } from '../services/contributions';
+import {
+  getContribution,
+  isContributionId,
+  progressContribution,
+  resendNow,
+  startContribution,
+  type PayCtx,
+} from '../services/contributions';
 import { listedDrives, loadPublicDrive, publicDriveView, type DriveCtx } from '../services/drives';
 import { ledgerCsvFor, publicLedger } from '../services/ledger-view';
 import { createPledge, pledgeView, withdrawPledge } from '../services/pledges';
@@ -12,7 +19,12 @@ import { getDrive } from '../services/state';
 import { contributionView } from '../services/views';
 import type { AppEnv } from '../types';
 
-const driveCtx = (c: Context<AppEnv>): DriveCtx => ({ db: c.env.DB, cfg: c.var.cfg, now: c.var.deps.now, ipHash: c.var.ipHash });
+const driveCtx = (c: Context<AppEnv>): DriveCtx => ({
+  db: c.env.DB,
+  cfg: c.var.cfg,
+  now: c.var.deps.now,
+  ipHash: c.var.ipHash,
+});
 export const payCtx = (c: Context<AppEnv>): PayCtx => ({ ...driveCtx(c), gateway: c.var.deps.gateway(c.var.cfg) });
 const receiptCtx = (c: Context<AppEnv>): ReceiptCtx => driveCtx(c);
 const notFound = (what: string) => new ApiError(404, 'not_found', `No such ${what}.`);
@@ -24,8 +36,16 @@ async function contributionFor(c: Context<AppEnv>, id: string, mode: 'poll' | 'r
   if (!row) throw notFound('payment');
   const fresh = mode === 'poll' ? await progressContribution(ctx, row) : await resendNow(ctx, row);
   const drive = (await getDrive(ctx.db, fresh.drive_id))!;
-  const receipt = fresh.counted === 1 ? await ctx.db.prepare('SELECT id FROM receipts WHERE contribution_id = ?').bind(fresh.id).first<{ id: string }>() : null;
-  return contributionView(fresh, { cfg: ctx.cfg, drive: { id: drive.id, title: drive.title, status: drive.status }, receiptId: receipt?.id ?? null, now: ctx.now() });
+  const receipt =
+    fresh.counted === 1
+      ? await ctx.db.prepare('SELECT id FROM receipts WHERE contribution_id = ?').bind(fresh.id).first<{ id: string }>()
+      : null;
+  return contributionView(fresh, {
+    cfg: ctx.cfg,
+    drive: { id: drive.id, title: drive.title, status: drive.status },
+    receiptId: receipt?.id ?? null,
+    now: ctx.now(),
+  });
 }
 
 export function publicRoutes() {
@@ -54,7 +74,9 @@ export function publicRoutes() {
   });
 
   r.get('/pub/pledges/:id', async (c) => c.json({ data: await pledgeView(driveCtx(c), c.req.param('id')) }));
-  r.post('/pub/pledges/:id/withdraw', async (c) => c.json({ data: await withdrawPledge(driveCtx(c), c.req.param('id')) }));
+  r.post('/pub/pledges/:id/withdraw', async (c) =>
+    c.json({ data: await withdrawPledge(driveCtx(c), c.req.param('id')) }),
+  );
 
   r.post('/pub/drives/:id/pay', async (c) => {
     const ctx = payCtx(c);
@@ -75,7 +97,9 @@ export function publicRoutes() {
   });
 
   r.get('/pub/contributions/:id', async (c) => c.json({ data: await contributionFor(c, c.req.param('id'), 'poll') }));
-  r.post('/pub/contributions/:id/resend', async (c) => c.json({ data: await contributionFor(c, c.req.param('id'), 'resend') }));
+  r.post('/pub/contributions/:id/resend', async (c) =>
+    c.json({ data: await contributionFor(c, c.req.param('id'), 'resend') }),
+  );
 
   r.get('/pub/drives/:id/ledger', async (c) => {
     const ctx = driveCtx(c);
@@ -100,14 +124,17 @@ export function publicRoutes() {
     const drive = await loadPublicDrive(ctx, c.req.param('id'));
     const body = await readJson(c.req.raw);
     const reason = str(body, 'reason', { max: 30 });
-    if (!(REPORT_REASONS as readonly string[]).includes(reason)) throw new ApiError(422, 'validation_error', 'Choose one of the reasons.', 'reason');
+    if (!(REPORT_REASONS as readonly string[]).includes(reason))
+      throw new ApiError(422, 'validation_error', 'Choose one of the reasons.', 'reason');
     const note = str(body, 'note', { optional: true, max: 200 });
     const out = await reportDrive(ctx, drive, reason as ReportReason, note || null);
     return c.json({ data: { reported: true, held: out.held } }, 201);
   });
 
   r.get('/pub/receipts/:id', async (c) => c.json({ data: await receiptView(receiptCtx(c), c.req.param('id')) }));
-  r.post('/pub/receipts/:id/forget', async (c) => c.json({ data: await forgetContributor(receiptCtx(c), c.req.param('id')) }));
+  r.post('/pub/receipts/:id/forget', async (c) =>
+    c.json({ data: await forgetContributor(receiptCtx(c), c.req.param('id')) }),
+  );
   r.get('/pub/verify/:code', async (c) => c.json({ data: await verifyCode(receiptCtx(c), c.req.param('code')) }));
 
   return r;

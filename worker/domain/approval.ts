@@ -23,7 +23,10 @@ export interface Subject {
 
 export type Refusal = 'not_on_committee' | 'is_author' | 'is_counter' | 'already_decided';
 
-export function mayDecide(subject: Subject, approver: Member | undefined): { ok: true } | { ok: false; reason: Refusal } {
+export function mayDecide(
+  subject: Subject,
+  approver: Member | undefined,
+): { ok: true } | { ok: false; reason: Refusal } {
   if (!approver) return { ok: false, reason: 'not_on_committee' };
   if (subject.status !== 'proposed') return { ok: false, reason: 'already_decided' };
   if (approver.id === subject.authorId) return { ok: false, reason: 'is_author' };

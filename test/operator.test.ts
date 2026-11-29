@@ -5,13 +5,17 @@ import { HOLD_THRESHOLD } from '../worker/domain/report-hold';
 import { decideCash, harness, ledgerOf, makeDrive, pay, pledge, recordCash } from './helpers';
 
 const OP = { 'X-Operator-Token': 'test-operator-token-0123456789' };
-const one = async (sql: string, ...a: unknown[]) => (await env.DB.prepare(sql).bind(...a).first<{ n: number }>())!.n;
+const one = async (sql: string, ...a: unknown[]) =>
+  (await env.DB.prepare(sql)
+    .bind(...a)
+    .first<{ n: number }>())!.n;
 
 describe('reporting a fake drive', () => {
   it('needs several different people before the drive is paused, and a repeat from one address counts once', async () => {
     const h = harness();
     const d = await makeDrive(h);
-    const report = (ip: string) => h.client(ip).post(`/api/pub/drives/${d.id}/report`, { reason: 'fake', note: 'Looks wrong' });
+    const report = (ip: string) =>
+      h.client(ip).post(`/api/pub/drives/${d.id}/report`, { reason: 'fake', note: 'Looks wrong' });
     for (let i = 0; i < HOLD_THRESHOLD - 1; i++) expect((await report(`192.0.2.${i + 1}`)).body.data.held).toBe(false);
     expect((await report('192.0.2.1')).body.data.held).toBe(false); // the same address again
     expect((await report('192.0.2.50')).body.data.held).toBe(true);
@@ -33,7 +37,8 @@ describe('reporting a fake drive', () => {
   it('a held drive takes no new pledges or payments, but its page, ledger and committee desk stay readable', async () => {
     const h = harness();
     const d = await makeDrive(h);
-    for (let i = 0; i < HOLD_THRESHOLD; i++) await h.client(`192.0.2.${i + 1}`).post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' });
+    for (let i = 0; i < HOLD_THRESHOLD; i++)
+      await h.client(`192.0.2.${i + 1}`).post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' });
     const p = await pledge(h.client(), d.id);
     expect(p.status).toBe(409);
     expect(p.body.error.code).toBe('drive_held');
@@ -48,7 +53,9 @@ describe('reporting a fake drive', () => {
     const h = harness();
     const d = await makeDrive(h);
     await h.client('203.0.113.77').post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' });
-    const row = await env.DB.prepare('SELECT reporter_hash FROM reports WHERE drive_id = ?').bind(d.id).first<{ reporter_hash: string }>();
+    const row = await env.DB.prepare('SELECT reporter_hash FROM reports WHERE drive_id = ?')
+      .bind(d.id)
+      .first<{ reporter_hash: string }>();
     expect(row!.reporter_hash).toMatch(/^[0-9a-f]{32}$/);
     expect(JSON.stringify(row)).not.toContain('203.0.113.77');
   });
@@ -56,10 +63,18 @@ describe('reporting a fake drive', () => {
 
 describe('the operator', () => {
   it('does not exist without the token secret, and refuses a wrong or missing token', async () => {
-    expect((await harness({ env: { OPERATOR_TOKEN: undefined } }).client().post('/api/operator/reset', {}, OP)).status).toBe(404);
+    expect(
+      (
+        await harness({ env: { OPERATOR_TOKEN: undefined } })
+          .client()
+          .post('/api/operator/reset', {}, OP)
+      ).status,
+    ).toBe(404);
     const h = harness();
     expect((await h.client().post('/api/operator/reset', {})).status).toBe(401);
-    expect((await h.client().post('/api/operator/reset', {}, { 'X-Operator-Token': 'wrong-token-wrong-token' })).status).toBe(401);
+    expect(
+      (await h.client().post('/api/operator/reset', {}, { 'X-Operator-Token': 'wrong-token-wrong-token' })).status,
+    ).toBe(401);
     const d = await makeDrive(h);
     expect((await (await d.as('chair')).post('/api/operator/reset', {})).status).toBe(401); // a committee member's session is not an operator
   });
@@ -67,7 +82,8 @@ describe('the operator', () => {
   it('limits wrong tokens per address', async () => {
     const c = harness().client('192.0.2.222');
     let last = 0;
-    for (let i = 0; i < 11; i++) last = (await c.post('/api/operator/reset', {}, { 'X-Operator-Token': `wrong-token-${i}-xxxxxxxx` })).status;
+    for (let i = 0; i < 11; i++)
+      last = (await c.post('/api/operator/reset', {}, { 'X-Operator-Token': `wrong-token-${i}-xxxxxxxx` })).status;
     expect(last).toBe(429);
     expect((await c.post('/api/operator/reset', {}, OP)).status).toBe(429);
   });
@@ -75,13 +91,22 @@ describe('the operator', () => {
   it('lists held drives and lifts a hold, which reviews the reports', async () => {
     const h = harness();
     const d = await makeDrive(h);
-    for (let i = 0; i < HOLD_THRESHOLD; i++) await h.client(`192.0.2.${i + 1}`).post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' });
-    expect((await h.client().get('/api/operator/reports', OP)).body.data.find((x: any) => x.id === d.id)).toMatchObject({ held: true, open_reports: HOLD_THRESHOLD });
+    for (let i = 0; i < HOLD_THRESHOLD; i++)
+      await h.client(`192.0.2.${i + 1}`).post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' });
+    expect((await h.client().get('/api/operator/reports', OP)).body.data.find((x: any) => x.id === d.id)).toMatchObject(
+      { held: true, open_reports: HOLD_THRESHOLD },
+    );
     expect((await h.client().post(`/api/operator/drives/${d.id}/hold`, { held: 'no' }, OP)).status).toBe(422);
-    expect((await h.client().post(`/api/operator/drives/${d.id}/hold`, { held: false }, OP)).body.data.held).toBe(false);
+    expect((await h.client().post(`/api/operator/drives/${d.id}/hold`, { held: false }, OP)).body.data.held).toBe(
+      false,
+    );
     expect((await pledge(h.client(), d.id)).status).toBe(201);
-    expect((await h.client('192.0.2.99').post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' })).body.data.held).toBe(false); // reviewed reports no longer count
-    expect((await h.client().post('/api/operator/drives/aaaaaaaaaaaaaaaaaaaa/hold', { held: true }, OP)).status).toBe(404);
+    expect(
+      (await h.client('192.0.2.99').post(`/api/pub/drives/${d.id}/report`, { reason: 'fake' })).body.data.held,
+    ).toBe(false); // reviewed reports no longer count
+    expect((await h.client().post('/api/operator/drives/aaaaaaaaaaaaaaaaaaaa/hold', { held: true }, OP)).status).toBe(
+      404,
+    );
   });
 });
 
@@ -148,7 +173,9 @@ describe('the demo reset', () => {
         env.DB.prepare('INSERT INTO users (id, name, created_at) VALUES (NULL, NULL, 0)'),
       ]),
     ).rejects.toThrow();
-    expect((await env.DB.prepare('SELECT resetting FROM demo_state WHERE id = 1').first<{ resetting: number }>())!.resetting).toBe(0);
+    expect(
+      (await env.DB.prepare('SELECT resetting FROM demo_state WHERE id = 1').first<{ resetting: number }>())!.resetting,
+    ).toBe(0);
     expect(await one('SELECT COUNT(*) AS n FROM ledger_entries')).toBe(before);
     expect(await one('SELECT COUNT(*) AS n FROM drives')).toBe(drives);
     await expect(env.DB.prepare('DELETE FROM ledger_entries').run()).rejects.toThrow(/append-only/); // outside the reset batch, still append-only
@@ -173,14 +200,17 @@ describe('the demo reset', () => {
     const d = await makeDrive(h);
     await runCron(h.env, h.deps); // a deployment that already has data records today and deletes nothing
     expect(await one('SELECT COUNT(*) AS n FROM drives WHERE id = ?', d.id)).toBe(1);
-    expect((await env.DB.prepare('SELECT last_reset_day AS d FROM demo_state').first<{ d: string }>())!.d).toBe('2026-11-28');
+    expect((await env.DB.prepare('SELECT last_reset_day AS d FROM demo_state').first<{ d: string }>())!.d).toBe(
+      '2026-11-28',
+    );
     h.advance(3 * 3_600_000); // the same Nairobi day later: nothing happens
     await runCron(h.env, h.deps);
     expect(await one('SELECT COUNT(*) AS n FROM drives WHERE id = ?', d.id)).toBe(1);
     h.advance(10 * 3_600_000); // past Nairobi midnight (21:00 UTC): reset, once
     await runCron(h.env, h.deps);
     expect(await one('SELECT COUNT(*) AS n FROM drives WHERE id = ?', d.id)).toBe(0);
-    const nightly = () => one(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'demo_reset' AND detail LIKE '%nightly%'`);
+    const nightly = () =>
+      one(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'demo_reset' AND detail LIKE '%nightly%'`);
     const n = await nightly();
     h.advance(60_000);
     await runCron(h.env, h.deps);
@@ -188,7 +218,19 @@ describe('the demo reset', () => {
     // An empty deployment is seeded on its first run without waiting for midnight.
     await env.DB.batch([
       env.DB.prepare('UPDATE demo_state SET resetting = 1'),
-      ...['ledger_entries', 'approvals', 'receipts', 'cash_entries', 'disbursements', 'closures', 'contributions', 'pledges', 'reports', 'committee_members', 'drives'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)),
+      ...[
+        'ledger_entries',
+        'approvals',
+        'receipts',
+        'cash_entries',
+        'disbursements',
+        'closures',
+        'contributions',
+        'pledges',
+        'reports',
+        'committee_members',
+        'drives',
+      ].map((t) => env.DB.prepare(`DELETE FROM ${t}`)),
       env.DB.prepare('UPDATE demo_state SET resetting = 0, last_reset_day = NULL'),
     ]);
     await runCron(h.env, h.deps);

@@ -23,13 +23,24 @@ export interface CsvRow {
   note: string;
 }
 
-export const CSV_HEADER = ['n', 'date_nairobi', 'type', 'amount_kes', 'balance_after_kes', 'from', 'to', 'note'] as const;
+export const CSV_HEADER = [
+  'n',
+  'date_nairobi',
+  'type',
+  'amount_kes',
+  'balance_after_kes',
+  'from',
+  'to',
+  'note',
+] as const;
 
 /** Money in is positive, money out is negative, so a column sum is the balance. */
 export function ledgerCsv(rows: readonly CsvRow[]): string {
   const lines = [CSV_HEADER.join(',')];
   for (const r of rows) {
-    lines.push([r.n, r.date, r.type, r.amount, r.balanceAfter, r.from, r.to, r.note].map((c) => escapeCell(c)).join(','));
+    lines.push(
+      [r.n, r.date, r.type, r.amount, r.balanceAfter, r.from, r.to, r.note].map((c) => escapeCell(c)).join(','),
+    );
   }
   return `${lines.join('\r\n')}\r\n`;
 }

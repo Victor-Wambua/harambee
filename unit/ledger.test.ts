@@ -1,12 +1,36 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { POSTINGS, barPercent, booksBalance, canSpend, daysLeft, potBalance, totals, withRunningBalance, type EntryKind, type LedgerEntry } from '../worker/domain/ledger';
+import {
+  POSTINGS,
+  barPercent,
+  booksBalance,
+  canSpend,
+  daysLeft,
+  potBalance,
+  totals,
+  withRunningBalance,
+  type EntryKind,
+  type LedgerEntry,
+} from '../worker/domain/ledger';
 
-const entry = (id: number, kind: EntryKind, amount: number): LedgerEntry => ({ id, kind, debit: POSTINGS[kind].debit, credit: POSTINGS[kind].credit, amount, at: id });
+const entry = (id: number, kind: EntryKind, amount: number): LedgerEntry => ({
+  id,
+  kind,
+  debit: POSTINGS[kind].debit,
+  credit: POSTINGS[kind].credit,
+  amount,
+  at: id,
+});
 
 /** Builds a history in which nothing is spent that the pot does not hold (what the database allows). */
 const history = fc
-  .array(fc.record({ kind: fc.constantFrom<EntryKind>('mpesa_in', 'cash_in', 'spend'), amount: fc.integer({ min: 1, max: 50_000 }) }), { maxLength: 60 })
+  .array(
+    fc.record({
+      kind: fc.constantFrom<EntryKind>('mpesa_in', 'cash_in', 'spend'),
+      amount: fc.integer({ min: 1, max: 50_000 }),
+    }),
+    { maxLength: 60 },
+  )
   .map((ops) => {
     const out: LedgerEntry[] = [];
     let bal = 0;
@@ -86,12 +110,16 @@ describe('dates and progress', () => {
 
   it('the bar is 0 to 100 whatever was raised', () => {
     fc.assert(
-      fc.property(fc.integer({ min: -1000, max: 20_000_000 }), fc.integer({ min: 1, max: 10_000_000 }), (raised, target) => {
-        const p = barPercent(raised, target);
-        expect(p).toBeGreaterThanOrEqual(0);
-        expect(p).toBeLessThanOrEqual(100);
-        expect(Number.isInteger(p)).toBe(true);
-      }),
+      fc.property(
+        fc.integer({ min: -1000, max: 20_000_000 }),
+        fc.integer({ min: 1, max: 10_000_000 }),
+        (raised, target) => {
+          const p = barPercent(raised, target);
+          expect(p).toBeGreaterThanOrEqual(0);
+          expect(p).toBeLessThanOrEqual(100);
+          expect(Number.isInteger(p)).toBe(true);
+        },
+      ),
     );
     expect(barPercent(50, 200)).toBe(25);
     expect(barPercent(500, 200)).toBe(100);

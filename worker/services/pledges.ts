@@ -46,36 +46,82 @@ async function assertPledgeRate(ctx: DriveCtx, driveId: string): Promise<void> {
   for (const [i, [, l, what]] of checks.entries()) {
     const c = counts[i]!;
     if (c.count >= l.max)
-      throw new ApiError(429, 'rate_limited', `Too many ${what}. Wait a few minutes.`, undefined, Math.max(1, Math.ceil(((c.oldest ?? now) + l.windowMs - now) / 1000)));
+      throw new ApiError(
+        429,
+        'rate_limited',
+        `Too many ${what}. Wait a few minutes.`,
+        undefined,
+        Math.max(1, Math.ceil(((c.oldest ?? now) + l.windowMs - now) / 1000)),
+      );
   }
 }
 
 export function pledgeRefusal(reason: string | null): ApiError {
-  if (reason === 'closed') return new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes pledges.');
-  if (reason === 'held') return new ApiError(409, 'drive_held', 'This drive is paused while it is checked. It is not taking pledges or payments.');
-  return new ApiError(409, 'deadline_passed', 'The deadline has passed, so new pledges are closed. You can still give.');
+  if (reason === 'closed')
+    return new ApiError(409, 'drive_closed', 'This drive is closed. It no longer takes pledges.');
+  if (reason === 'held')
+    return new ApiError(
+      409,
+      'drive_held',
+      'This drive is paused while it is checked. It is not taking pledges or payments.',
+    );
+  return new ApiError(
+    409,
+    'deadline_passed',
+    'The deadline has passed, so new pledges are closed. You can still give.',
+  );
 }
 
-function replayPledge(p: PledgeDbRow, amount: number, promiseDate: string, phoneHash: string): { pledge: PledgeDbRow; created: boolean } {
+function replayPledge(
+  p: PledgeDbRow,
+  amount: number,
+  promiseDate: string,
+  phoneHash: string,
+): { pledge: PledgeDbRow; created: boolean } {
   if (p.amount !== amount || p.promise_date !== promiseDate || (p.phone_hash !== null && p.phone_hash !== phoneHash))
-    throw new ApiError(409, 'idempotency_conflict', 'This pledge was already made with different details. Start again.');
+    throw new ApiError(
+      409,
+      'idempotency_conflict',
+      'This pledge was already made with different details. Start again.',
+    );
   return { pledge: p, created: false };
 }
 
 /** Makes a pledge. Returns the stored pledge and whether this call created it (false for a replay of the same key). */
-export async function createPledge(ctx: DriveCtx, drive: DriveRow, input: PledgeInput): Promise<{ pledge: PledgeDbRow; created: boolean }> {
+export async function createPledge(
+  ctx: DriveCtx,
+  drive: DriveRow,
+  input: PledgeInput,
+): Promise<{ pledge: PledgeDbRow; created: boolean }> {
   const { db, cfg } = ctx;
   const phone = typeof input.phone === 'string' ? normalisePhone(input.phone) : null;
-  if (!phone) throw new ApiError(422, 'validation_error', 'Enter a Safaricom number: 07XXXXXXXX, 01XXXXXXXX or 2547XXXXXXXX.', 'phone');
+  if (!phone)
+    throw new ApiError(
+      422,
+      'validation_error',
+      'Enter a Safaricom number: 07XXXXXXXX, 01XXXXXXXX or 2547XXXXXXXX.',
+      'phone',
+    );
   const amount = checkWholeKes(input.amount, 1, 1_000_000);
   if (!amount.ok)
-    throw new ApiError(422, 'validation_error', amount.reason === 'too_large' ? 'A pledge can be at most KES 1,000,000.' : 'Enter the pledge in whole shillings, digits only.', 'amount');
+    throw new ApiError(
+      422,
+      'validation_error',
+      amount.reason === 'too_large'
+        ? 'A pledge can be at most KES 1,000,000.'
+        : 'Enter the pledge in whole shillings, digits only.',
+      'amount',
+    );
   const name = cleanName(input.name);
   const showName = input.show_name === true;
-  if (showName && !name) throw new ApiError(422, 'validation_error', 'Enter a name to show it, or choose Anonymous.', 'name');
+  if (showName && !name)
+    throw new ApiError(422, 'validation_error', 'Enter a name to show it, or choose Anonymous.', 'name');
 
   const phoneHash = await hashPhone(cfg.dataSecret, phone);
-  const existing = await db.prepare('SELECT * FROM pledges WHERE drive_id = ? AND client_key = ?').bind(drive.id, input.client_key).first<PledgeDbRow>();
+  const existing = await db
+    .prepare('SELECT * FROM pledges WHERE drive_id = ? AND client_key = ?')
+    .bind(drive.id, input.client_key)
+    .first<PledgeDbRow>();
   if (existing) return replayPledge(existing, amount.amount, input.promise_date as string, phoneHash);
 
   // The deadline and hold are checked before the promise date, so "the deadline has passed" is what a late visitor reads.
@@ -95,13 +141,34 @@ export async function createPledge(ctx: DriveCtx, drive: DriveRow, input: Pledge
           `INSERT INTO pledges (id, drive_id, amount, name, show_name, promise_date, phone_hash, phone_masked, status, client_key, created_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)`,
         )
-        .bind(id, drive.id, amount.amount, name, showName ? 1 : 0, input.promise_date, phoneHash, maskPhone(phone), input.client_key, now),
+        .bind(
+          id,
+          drive.id,
+          amount.amount,
+          name,
+          showName ? 1 : 0,
+          input.promise_date,
+          phoneHash,
+          maskPhone(phone),
+          input.client_key,
+          now,
+        ),
       hitStmt(db, `pledge-address:${ctx.ipHash}`, now),
       hitStmt(db, `pledge-drive:${drive.id}`, now),
-      auditStmt(db, now, { driveId: drive.id, actorId: null, action: 'pledge_created', subject: id, detail: { amount: amount.amount }, ipHash: ctx.ipHash }),
+      auditStmt(db, now, {
+        driveId: drive.id,
+        actorId: null,
+        action: 'pledge_created',
+        subject: id,
+        detail: { amount: amount.amount },
+        ipHash: ctx.ipHash,
+      }),
     ]);
   } catch (e) {
-    const raced = await db.prepare('SELECT * FROM pledges WHERE drive_id = ? AND client_key = ?').bind(drive.id, input.client_key).first<PledgeDbRow>();
+    const raced = await db
+      .prepare('SELECT * FROM pledges WHERE drive_id = ? AND client_key = ?')
+      .bind(drive.id, input.client_key)
+      .first<PledgeDbRow>();
     if (raced) return replayPledge(raced, amount.amount, input.promise_date as string, phoneHash);
     if (e instanceof Error && e.message.includes('drive_closed')) throw pledgeRefusal('closed');
     throw e;
@@ -174,7 +241,13 @@ export async function withdrawPledge(ctx: DriveCtx, id: string): Promise<{ withd
          WHERE id = ?`,
       )
       .bind(closed ? 1 : 0, closed ? 1 : 0, now, id),
-    auditStmt(db, now, { driveId: p.drive_id, actorId: null, action: closed ? 'pledge_erased' : 'pledge_withdrawn', subject: id, ipHash: ctx.ipHash }),
+    auditStmt(db, now, {
+      driveId: p.drive_id,
+      actorId: null,
+      action: closed ? 'pledge_erased' : 'pledge_withdrawn',
+      subject: id,
+      ipHash: ctx.ipHash,
+    }),
   ]);
   return { withdrawn: !closed, erased: true };
 }

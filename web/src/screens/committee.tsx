@@ -4,7 +4,20 @@ import { api, ApiError, newKey, type Boot, type Desk, type DeskPledge, type Driv
 import { dayLabel, dayShortLabel, kes, todayNairobi, when } from '../format';
 import { go } from '../router';
 import { t } from '../strings';
-import { A, Confirm, CopyButton, ErrorNote, Field, Loaded, StatusMark, Tag, errorText, focusFirst, useLoad, useTitle } from '../ui';
+import {
+  A,
+  Confirm,
+  CopyButton,
+  ErrorNote,
+  Field,
+  Loaded,
+  StatusMark,
+  Tag,
+  errorText,
+  focusFirst,
+  useLoad,
+  useTitle,
+} from '../ui';
 
 /* -------------------------------------------------------------- sign in */
 
@@ -75,7 +88,19 @@ export function SignIn(props: { boot: Boot; onSignedIn: () => void }) {
           </fieldset>
           {users.some((u) => u.demo_pin) && <p class="small muted">{t.signIn.demoNote}</p>}
           <Field id="pin" label={t.signIn.pin} hint={t.signIn.pinHint} error={errors.pin}>
-            {(aria) => <input {...aria} type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="current-password" enterKeyHint="go" maxLength={6} value={pin} onInput={(e) => setPin((e.target as HTMLInputElement).value)} />}
+            {(aria) => (
+              <input
+                {...aria}
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="current-password"
+                enterKeyHint="go"
+                maxLength={6}
+                value={pin}
+                onInput={(e) => setPin((e.target as HTMLInputElement).value)}
+              />
+            )}
           </Field>
           <ErrorNote error={top} />
           <button type="submit" class="btn btn-primary btn-block" disabled={busy}>
@@ -121,7 +146,18 @@ export function LockDialog(props: { open: boolean; onUnlocked: () => void; onSig
       <p>{t.signIn.lockBody}</p>
       <form onSubmit={unlock} noValidate>
         <Field id="unlock-pin" label={t.signIn.pin} error={error}>
-          {(aria) => <input {...aria} type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="current-password" maxLength={6} value={pin} onInput={(e) => setPin((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="password"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="current-password"
+              maxLength={6}
+              value={pin}
+              onInput={(e) => setPin((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <div class="row">
           <button type="button" class="btn btn-quiet" onClick={props.onSignOut}>
@@ -191,7 +227,16 @@ export function NewDrive(props: { boot: Boot }) {
   const [top, setTop] = useState<string | null>(null);
   const key = useRef({ sig: '', key: newKey() });
   const today = todayNairobi();
-  const order = ['title', 'purpose', 'target', 'deadline', 'payoutLabel', 'committee.treasurer', 'committee.secretary', 'committee.signatory'];
+  const order = [
+    'title',
+    'purpose',
+    'target',
+    'deadline',
+    'payoutLabel',
+    'committee.treasurer',
+    'committee.secretary',
+    'committee.signatory',
+  ];
 
   function applyTemplate(k: 'school_fees' | 'wedding' | 'funeral' | 'medical') {
     const tpl = t.newDrive.templates_[k];
@@ -216,7 +261,18 @@ export function NewDrive(props: { boot: Boot }) {
     setErrors(f);
     setTop(null);
     if (Object.keys(f).length) return focusFirst(order, f);
-    const sig = JSON.stringify([title, purpose, occasion, target, deadline, kind, label, treasurer, secretary, signatory]);
+    const sig = JSON.stringify([
+      title,
+      purpose,
+      occasion,
+      target,
+      deadline,
+      kind,
+      label,
+      treasurer,
+      secretary,
+      signatory,
+    ]);
     if (key.current.sig !== sig) key.current = { sig, key: newKey() };
     setBusy(true);
     try {
@@ -275,10 +331,27 @@ export function NewDrive(props: { boot: Boot }) {
       </fieldset>
       <form onSubmit={submit} noValidate>
         <Field id="title" label={t.newDrive.driveTitle} hint={t.newDrive.driveTitleHint} error={errors.title}>
-          {(aria) => <input {...aria} type="text" maxLength={60} autoComplete="off" enterKeyHint="next" value={title} onInput={(e) => setTitle((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={60}
+              autoComplete="off"
+              enterKeyHint="next"
+              value={title}
+              onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <Field id="purpose" label={t.newDrive.purpose} hint={t.newDrive.purposeHint} error={errors.purpose}>
-          {(aria) => <textarea {...aria} maxLength={600} value={purpose} onInput={(e) => setPurpose((e.target as HTMLTextAreaElement).value)} />}
+          {(aria) => (
+            <textarea
+              {...aria}
+              maxLength={600}
+              value={purpose}
+              onInput={(e) => setPurpose((e.target as HTMLTextAreaElement).value)}
+            />
+          )}
         </Field>
         <Field id="occasion" label={t.newDrive.occasion}>
           {(aria) => (
@@ -292,10 +365,30 @@ export function NewDrive(props: { boot: Boot }) {
           )}
         </Field>
         <Field id="target" label={t.newDrive.target} hint={t.newDrive.targetHint} error={errors.target}>
-          {(aria) => <input {...aria} class="amount-input" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" value={target} onInput={(e) => setTarget((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              class="amount-input"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              enterKeyHint="next"
+              value={target}
+              onInput={(e) => setTarget((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <Field id="deadline" label={t.newDrive.deadline} hint={t.newDrive.deadlineHint} error={errors.deadline}>
-          {(aria) => <input {...aria} type="date" min={today} value={deadline} onInput={(e) => setDeadline((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="date"
+              min={today}
+              value={deadline}
+              onInput={(e) => setDeadline((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <fieldset>
           <legend>{t.newDrive.payoutKind}</legend>
@@ -309,7 +402,17 @@ export function NewDrive(props: { boot: Boot }) {
           </label>
         </fieldset>
         <Field id="payoutLabel" label={t.newDrive.payoutLabel} hint={t.newDrive.payoutHint} error={errors.payoutLabel}>
-          {(aria) => <input {...aria} type="text" maxLength={40} autoComplete="off" enterKeyHint="next" value={label} onInput={(e) => setLabel((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={40}
+              autoComplete="off"
+              enterKeyHint="next"
+              value={label}
+              onInput={(e) => setLabel((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <h2>{t.newDrive.committee}</h2>
         <p class="hint">{t.newDrive.committeeHint}</p>
@@ -342,7 +445,9 @@ const DONE: Record<string, string> = { cash: t.cash.done, spend: t.spend.done, c
 
 function PledgeTable(props: { rows: DeskPledge[]; canRemind: boolean; onRemind: (id: string, who: string) => void }) {
   const stateMark = (s: DeskPledge) => (
-    <StatusMark kind={s.state === 'fulfilled' ? 'ok' : s.state === 'withdrawn' ? 'off' : s.timing === 'overdue' ? 'warn' : 'wait'}>
+    <StatusMark
+      kind={s.state === 'fulfilled' ? 'ok' : s.state === 'withdrawn' ? 'off' : s.timing === 'overdue' ? 'warn' : 'wait'}
+    >
       {t.pledge.states[s.state]}
       {s.timing === 'overdue' || s.timing === 'due_today' ? ` · ${t.pledge.timing[s.timing]}` : ''}
     </StatusMark>
@@ -447,7 +552,10 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
     setBusy(true);
     setError(null);
     try {
-      await api('POST', `/api/d/${d.drive.id}/contributions/${resolving.id}/resolve`, { resolution, note: note.trim() });
+      await api('POST', `/api/d/${d.drive.id}/contributions/${resolving.id}/resolve`, {
+        resolution,
+        note: note.trim(),
+      });
       setNotice(resolution === 'recorded' ? t.desk.resolveRecordedDone : t.desk.resolveDone);
       setResolving(null);
       setNote('');
@@ -470,10 +578,39 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
   }
 
   const waiting = [
-    ...d.cash.filter((c) => c.status === 'proposed' && c.can_decide).map((c) => ({ kind: 'cash' as const, id: c.id, title: `${t.desk.cashHeading}: ${kes(c.amount)}`, detail: `${c.given_by}. ${t.desk.recordedBy(c.recorded_by, c.counted_by)}`, body: t.desk.approveCashBody(kes(c.amount), c.given_by) })),
-    ...d.spends.filter((s) => s.status === 'proposed' && s.can_decide).map((s) => ({ kind: 'spend' as const, id: s.id, title: `${t.desk.spendHeading}: ${kes(s.amount)}`, detail: `${s.payee}. ${s.purpose} (${s.evidence_ref}). ${t.desk.proposedBy(s.proposed_by)}`, body: t.desk.approveSpendBody(kes(s.amount), s.payee) })),
+    ...d.cash
+      .filter((c) => c.status === 'proposed' && c.can_decide)
+      .map((c) => ({
+        kind: 'cash' as const,
+        id: c.id,
+        title: `${t.desk.cashHeading}: ${kes(c.amount)}`,
+        detail: `${c.given_by}. ${t.desk.recordedBy(c.recorded_by, c.counted_by)}`,
+        body: t.desk.approveCashBody(kes(c.amount), c.given_by),
+      })),
+    ...d.spends
+      .filter((s) => s.status === 'proposed' && s.can_decide)
+      .map((s) => ({
+        kind: 'spend' as const,
+        id: s.id,
+        title: `${t.desk.spendHeading}: ${kes(s.amount)}`,
+        detail: `${s.payee}. ${s.purpose} (${s.evidence_ref}). ${t.desk.proposedBy(s.proposed_by)}`,
+        body: t.desk.approveSpendBody(kes(s.amount), s.payee),
+      })),
     ...(d.closure && d.closure.status === 'proposed' && d.closure.can_decide
-      ? [{ kind: 'closure' as const, id: d.closure.id, title: t.desk.closeHeading, detail: t.desk.closeStatus(d.closure.proposed_by, d.closure.disposition === 'carried' ? t.desk.closeCarried(d.closure.carried_to ?? '') : t.desk.closeReturned), body: t.desk.approveCloseBody }]
+      ? [
+          {
+            kind: 'closure' as const,
+            id: d.closure.id,
+            title: t.desk.closeHeading,
+            detail: t.desk.closeStatus(
+              d.closure.proposed_by,
+              d.closure.disposition === 'carried'
+                ? t.desk.closeCarried(d.closure.carried_to ?? '')
+                : t.desk.closeReturned,
+            ),
+            body: t.desk.approveCloseBody,
+          },
+        ]
       : []),
   ];
   const activePledges = d.pledges.filter((p) => p.state === 'unpaid' || p.state === 'partly');
@@ -487,7 +624,8 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
       </p>
       <h1 tabIndex={-1}>{d.drive.title}</h1>
       <p class="no-print">
-        {d.drive.status === 'closed' && <Tag>{t.desk.closedTag}</Tag>} {d.drive.held && <Tag>{t.desk.heldTag}</Tag>} <A href={`/d/${d.drive.id}`}>{t.desk.public}</A> · <A href={`/d/${d.drive.id}/ledger`}>{t.desk.ledger}</A>
+        {d.drive.status === 'closed' && <Tag>{t.desk.closedTag}</Tag>} {d.drive.held && <Tag>{t.desk.heldTag}</Tag>}{' '}
+        <A href={`/d/${d.drive.id}`}>{t.desk.public}</A> · <A href={`/d/${d.drive.id}/ledger`}>{t.desk.ledger}</A>
       </p>
       {d.drive.held && (
         <div class="notice notice-bad" role="alert">
@@ -541,10 +679,20 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
                   </p>
                   <p class="small">{w.detail}</p>
                   <div class="actions">
-                    <button type="button" class="btn btn-primary btn-small" onClick={() => setPending({ kind: w.kind, id: w.id, decision: 'approve', body: w.body })}>
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-small"
+                      onClick={() => setPending({ kind: w.kind, id: w.id, decision: 'approve', body: w.body })}
+                    >
                       {t.desk.approve}
                     </button>
-                    <button type="button" class="btn btn-quiet btn-small" onClick={() => setPending({ kind: w.kind, id: w.id, decision: 'reject', body: t.desk.rejectBody })}>
+                    <button
+                      type="button"
+                      class="btn btn-quiet btn-small"
+                      onClick={() =>
+                        setPending({ kind: w.kind, id: w.id, decision: 'reject', body: t.desk.rejectBody })
+                      }
+                    >
                       {t.desk.reject}
                     </button>
                   </div>
@@ -598,7 +746,9 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
             <p class="muted">{t.desk.pledgesNone}</p>
           ) : (
             <>
-              {activePledges.length > 0 && <PledgeTable rows={activePledges} canRemind={canRemind} onRemind={reminder} />}
+              {activePledges.length > 0 && (
+                <PledgeTable rows={activePledges} canRemind={canRemind} onRemind={reminder} />
+              )}
               {donePledges.length > 0 && (
                 <details class="fold">
                   <summary>{t.desk.pledgesDone(donePledges.length)}</summary>
@@ -625,10 +775,13 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
               <div class="item" key={c.id}>
                 <p class="head">
                   <strong class="nowrap">{kes(c.amount)}</strong>
-                  <StatusMark kind={c.status === 'approved' ? 'ok' : c.status === 'rejected' ? 'bad' : 'wait'}>{t.desk.status[c.status]}</StatusMark>
+                  <StatusMark kind={c.status === 'approved' ? 'ok' : c.status === 'rejected' ? 'bad' : 'wait'}>
+                    {t.desk.status[c.status]}
+                  </StatusMark>
                 </p>
                 <p class="small">
-                  {c.given_by} ({c.show_name ? t.desk.shownPublic : t.desk.notShown}). {t.desk.recordedBy(c.recorded_by, c.counted_by)}. {when(c.at)}
+                  {c.given_by} ({c.show_name ? t.desk.shownPublic : t.desk.notShown}).{' '}
+                  {t.desk.recordedBy(c.recorded_by, c.counted_by)}. {when(c.at)}
                   {c.from_review ? `. ${t.desk.fromReview}` : ''}
                 </p>
                 {c.note && <p class="small muted">{c.note}</p>}
@@ -654,7 +807,9 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
               <div class="item" key={s.id}>
                 <p class="head">
                   <strong class="nowrap">{kes(s.amount)}</strong>
-                  <StatusMark kind={s.status === 'approved' ? 'ok' : s.status === 'rejected' ? 'bad' : 'wait'}>{t.desk.status[s.status]}</StatusMark>
+                  <StatusMark kind={s.status === 'approved' ? 'ok' : s.status === 'rejected' ? 'bad' : 'wait'}>
+                    {t.desk.status[s.status]}
+                  </StatusMark>
                 </p>
                 <p class="small">
                   {s.payee}. {s.purpose} ({s.evidence_ref}). {t.desk.proposedBy(s.proposed_by)}. {when(s.at)}
@@ -671,7 +826,13 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
             <p>{t.desk.closedBody}</p>
           ) : d.closure ? (
             <p>
-              {t.desk.closeStatus(d.closure.proposed_by, d.closure.disposition === 'carried' ? t.desk.closeCarried(d.closure.carried_to ?? '') : t.desk.closeReturned)} <StatusMark kind="wait">{t.desk.status[d.closure.status]}</StatusMark>
+              {t.desk.closeStatus(
+                d.closure.proposed_by,
+                d.closure.disposition === 'carried'
+                  ? t.desk.closeCarried(d.closure.carried_to ?? '')
+                  : t.desk.closeReturned,
+              )}{' '}
+              <StatusMark kind="wait">{t.desk.status[d.closure.status]}</StatusMark>
               {!d.closure.can_decide && role === 'chair' && (
                 <>
                   <br />
@@ -705,31 +866,78 @@ function DeskBody(props: { d: Desk; reload: () => void; done: string | null }) {
         <p>{pending?.body}</p>
       </Confirm>
 
-      <Confirm open={draft !== null} title={t.desk.reminderTitle} yes={t.common.close} no={t.common.cancel} busy={false} onYes={() => setDraft(null)} onNo={() => setDraft(null)}>
+      <Confirm
+        open={draft !== null}
+        title={t.desk.reminderTitle}
+        yes={t.common.close}
+        no={t.common.cancel}
+        busy={false}
+        onYes={() => setDraft(null)}
+        onNo={() => setDraft(null)}
+      >
         <p class="small muted">{t.desk.reminderBody}</p>
         <p>
           <strong>{draft?.who}</strong>
         </p>
         <p class="pledge-link">{draft?.text}</p>
-        {draft && <CopyButton text={draft.text} label={t.desk.reminderCopy} done={t.common.copied} failed={t.common.copyFailed} />}
+        {draft && (
+          <CopyButton
+            text={draft.text}
+            label={t.desk.reminderCopy}
+            done={t.common.copied}
+            failed={t.common.copyFailed}
+          />
+        )}
       </Confirm>
 
-      <Confirm open={resolving !== null} title={t.desk.attentionHeading} yes={t.common.close} no={t.common.cancel} busy={false} onYes={() => setResolving(null)} onNo={() => setResolving(null)}>
+      <Confirm
+        open={resolving !== null}
+        title={t.desk.attentionHeading}
+        yes={t.common.close}
+        no={t.common.cancel}
+        busy={false}
+        onYes={() => setResolving(null)}
+        onNo={() => setResolving(null)}
+      >
         <Field id="resolve-note" label={t.desk.resolveNote} hint={t.desk.resolveNoteHint}>
-          {(aria) => <input {...aria} type="text" maxLength={100} autoComplete="off" value={note} onInput={(e) => setNote((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={100}
+              autoComplete="off"
+              value={note}
+              onInput={(e) => setNote((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <div class="actions">
           {resolving?.kind === 'review' ? (
             <>
-              <button type="button" class="btn btn-primary btn-small" disabled={busy} onClick={() => resolve('recorded')}>
+              <button
+                type="button"
+                class="btn btn-primary btn-small"
+                disabled={busy}
+                onClick={() => resolve('recorded')}
+              >
                 {t.desk.recordedFound}
               </button>
-              <button type="button" class="btn btn-secondary btn-small" disabled={busy} onClick={() => resolve('not_received')}>
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                disabled={busy}
+                onClick={() => resolve('not_received')}
+              >
                 {t.desk.notReceived}
               </button>
             </>
           ) : (
-            <button type="button" class="btn btn-primary btn-small" disabled={busy} onClick={() => resolve('acknowledged')}>
+            <button
+              type="button"
+              class="btn btn-primary btn-small"
+              disabled={busy}
+              onClick={() => resolve('acknowledged')}
+            >
               {t.desk.acknowledged}
             </button>
           )}
@@ -780,7 +988,15 @@ function CashForm(props: { d: Desk }) {
     if (key.current.sig !== sig) key.current = { sig, key: newKey() };
     setBusy(true);
     try {
-      await api('POST', `/api/d/${d.drive.id}/cash`, { client_key: key.current.key, amount: Number(amount), given_by: givenBy, show_name: show, counted_by: countedBy, pledge_id: pledgeId || undefined, note: note || undefined });
+      await api('POST', `/api/d/${d.drive.id}/cash`, {
+        client_key: key.current.key,
+        amount: Number(amount),
+        given_by: givenBy,
+        show_name: show,
+        counted_by: countedBy,
+        pledge_id: pledgeId || undefined,
+        note: note || undefined,
+      });
       go(`/desk/${d.drive.id}?done=cash`);
     } catch (err) {
       if (err instanceof ApiError && err.field && [...order, 'pledge_id'].includes(err.field)) {
@@ -792,7 +1008,8 @@ function CashForm(props: { d: Desk }) {
     }
   }
 
-  if (d.me.role !== 'treasurer' || d.drive.status !== 'open') return <div class="notice notice-warn">{d.drive.status !== 'open' ? t.desk.closedBody : t.desk.commonDecline}</div>;
+  if (d.me.role !== 'treasurer' || d.drive.status !== 'open')
+    return <div class="notice notice-warn">{d.drive.status !== 'open' ? t.desk.closedBody : t.desk.commonDecline}</div>;
 
   return (
     <>
@@ -801,10 +1018,32 @@ function CashForm(props: { d: Desk }) {
       <p>{t.cash.lead}</p>
       <form onSubmit={submit} noValidate>
         <Field id="amount" label={t.cash.amount} hint={t.cash.amountHint} error={errors.amount}>
-          {(aria) => <input {...aria} class="amount-input" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" value={amount} onInput={(e) => setAmount((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              class="amount-input"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              enterKeyHint="next"
+              value={amount}
+              onInput={(e) => setAmount((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <Field id="given_by" label={t.cash.givenBy} hint={t.cash.givenByHint} error={errors.given_by}>
-          {(aria) => <input {...aria} type="text" maxLength={40} autoComplete="off" enterKeyHint="next" value={givenBy} onInput={(e) => setGivenBy((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={40}
+              autoComplete="off"
+              enterKeyHint="next"
+              value={givenBy}
+              onInput={(e) => setGivenBy((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <label class="choice">
           <input type="checkbox" checked={show} onChange={(e) => setShow((e.target as HTMLInputElement).checked)} />
@@ -837,7 +1076,17 @@ function CashForm(props: { d: Desk }) {
           )}
         </Field>
         <Field id="note" label={t.cash.note} hint={t.cash.noteHint} optional>
-          {(aria) => <input {...aria} type="text" maxLength={120} autoComplete="off" enterKeyHint="done" value={note} onInput={(e) => setNote((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={120}
+              autoComplete="off"
+              enterKeyHint="done"
+              value={note}
+              onInput={(e) => setNote((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <ErrorNote error={top} />
         <button type="submit" class="btn btn-primary btn-block" disabled={busy}>
@@ -886,7 +1135,13 @@ function SpendForm(props: { d: Desk }) {
     if (key.current.sig !== sig) key.current = { sig, key: newKey() };
     setBusy(true);
     try {
-      await api('POST', `/api/d/${d.drive.id}/spend`, { client_key: key.current.key, amount: Number(amount), payee, purpose, evidence_ref: evidence });
+      await api('POST', `/api/d/${d.drive.id}/spend`, {
+        client_key: key.current.key,
+        amount: Number(amount),
+        payee,
+        purpose,
+        evidence_ref: evidence,
+      });
       go(`/desk/${d.drive.id}?done=spend`);
     } catch (err) {
       if (err instanceof ApiError && err.field && order.includes(err.field)) {
@@ -898,7 +1153,8 @@ function SpendForm(props: { d: Desk }) {
     }
   }
 
-  if (d.me.role !== 'treasurer' || d.drive.status !== 'open') return <div class="notice notice-warn">{d.drive.status !== 'open' ? t.desk.closedBody : t.desk.commonDecline}</div>;
+  if (d.me.role !== 'treasurer' || d.drive.status !== 'open')
+    return <div class="notice notice-warn">{d.drive.status !== 'open' ? t.desk.closedBody : t.desk.commonDecline}</div>;
 
   return (
     <>
@@ -910,16 +1166,58 @@ function SpendForm(props: { d: Desk }) {
       </p>
       <form onSubmit={submit} noValidate>
         <Field id="amount" label={t.spend.amount} hint={t.spend.amountHint} error={errors.amount}>
-          {(aria) => <input {...aria} class="amount-input" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" value={amount} onInput={(e) => setAmount((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              class="amount-input"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              enterKeyHint="next"
+              value={amount}
+              onInput={(e) => setAmount((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <Field id="payee" label={t.spend.payee} hint={t.spend.payeeHint} error={errors.payee}>
-          {(aria) => <input {...aria} type="text" maxLength={60} autoComplete="off" enterKeyHint="next" value={payee} onInput={(e) => setPayee((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={60}
+              autoComplete="off"
+              enterKeyHint="next"
+              value={payee}
+              onInput={(e) => setPayee((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <Field id="purpose" label={t.spend.purpose} hint={t.spend.purposeHint} error={errors.purpose}>
-          {(aria) => <input {...aria} type="text" maxLength={120} autoComplete="off" enterKeyHint="next" value={purpose} onInput={(e) => setPurpose((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={120}
+              autoComplete="off"
+              enterKeyHint="next"
+              value={purpose}
+              onInput={(e) => setPurpose((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <Field id="evidence_ref" label={t.spend.evidence} hint={t.spend.evidenceHint} error={errors.evidence_ref}>
-          {(aria) => <input {...aria} type="text" maxLength={60} autoComplete="off" enterKeyHint="done" value={evidence} onInput={(e) => setEvidence((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              maxLength={60}
+              autoComplete="off"
+              enterKeyHint="done"
+              value={evidence}
+              onInput={(e) => setEvidence((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <ErrorNote error={top} />
         <button type="submit" class="btn btn-primary btn-block" disabled={busy}>
@@ -958,7 +1256,10 @@ function CloseForm(props: { d: Desk }) {
     setError(null);
     setBusy(true);
     try {
-      await api('POST', `/api/d/${d.drive.id}/closure`, { disposition: disp, carried_to: disp === 'carried' ? to : undefined });
+      await api('POST', `/api/d/${d.drive.id}/closure`, {
+        disposition: disp,
+        carried_to: disp === 'carried' ? to : undefined,
+      });
       go(`/desk/${d.drive.id}?done=close`);
     } catch (err) {
       setTop(errorText(err));
@@ -967,7 +1268,8 @@ function CloseForm(props: { d: Desk }) {
     }
   }
 
-  if (d.me.role !== 'chair' || d.drive.status !== 'open') return <div class="notice notice-warn">{d.drive.status !== 'open' ? t.desk.closedBody : t.desk.commonDecline}</div>;
+  if (d.me.role !== 'chair' || d.drive.status !== 'open')
+    return <div class="notice notice-warn">{d.drive.status !== 'open' ? t.desk.closedBody : t.desk.commonDecline}</div>;
 
   return (
     <>
@@ -991,7 +1293,17 @@ function CloseForm(props: { d: Desk }) {
         </fieldset>
         {disp === 'carried' && (
           <Field id="carried_to" label={t.close.carriedTo} hint={t.close.carriedHint} error={error}>
-            {(aria) => <input {...aria} type="text" maxLength={120} autoComplete="off" enterKeyHint="done" value={to} onInput={(e) => setTo((e.target as HTMLInputElement).value)} />}
+            {(aria) => (
+              <input
+                {...aria}
+                type="text"
+                maxLength={120}
+                autoComplete="off"
+                enterKeyHint="done"
+                value={to}
+                onInput={(e) => setTo((e.target as HTMLInputElement).value)}
+              />
+            )}
           </Field>
         )}
         <ErrorNote error={top} />

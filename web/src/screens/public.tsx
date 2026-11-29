@@ -5,7 +5,22 @@ import { api, ApiError, newKey, type AppInfo, type ListedDrive, type PledgeInfo,
 import { dayLabel, dayShortLabel, kes, todayNairobi, when } from '../format';
 import { go } from '../router';
 import { t } from '../strings';
-import { A, Confirm, CopyButton, ErrorNote, Field, Loaded, Meter, Money, StatusMark, Tag, errorText, focusFirst, useLoad, useTitle } from '../ui';
+import {
+  A,
+  Confirm,
+  CopyButton,
+  ErrorNote,
+  Field,
+  Loaded,
+  Meter,
+  Money,
+  StatusMark,
+  Tag,
+  errorText,
+  focusFirst,
+  useLoad,
+  useTitle,
+} from '../ui';
 
 /* ---------------------------------------------------------------- home */
 
@@ -33,7 +48,12 @@ export function Home(props: { signedIn: boolean }) {
                     {d.title}
                   </A>{' '}
                   {d.status === 'closed' && <Tag>{t.home.closedTag}</Tag>} {d.held && <Tag>{t.home.heldTag}</Tag>}
-                  <Meter raised={d.raised} outstanding={0} target={d.target} label={`${kes(d.raised)} ${t.home.ofTarget(kes(d.target))}`} />
+                  <Meter
+                    raised={d.raised}
+                    outstanding={0}
+                    target={d.target}
+                    label={`${kes(d.raised)} ${t.home.ofTarget(kes(d.target))}`}
+                  />
                   <p class="small muted">
                     <strong class="nowrap">{kes(d.raised)}</strong> {t.home.ofTarget(kes(d.target))}
                     {d.status === 'open' && <> · {t.home.daysLeft(d.days_left)}</>}
@@ -70,7 +90,8 @@ export function DrivePage(props: { id: string; app: AppInfo }) {
 
 function DriveBody(props: { d: PublicDrive; app: AppInfo }) {
   const { d } = props;
-  const payNote = d.payout.kind === 'till' ? t.drive.moneyGoesTill(d.payout.label) : t.drive.moneyGoesNumber(d.payout.label);
+  const payNote =
+    d.payout.kind === 'till' ? t.drive.moneyGoesTill(d.payout.label) : t.drive.moneyGoesNumber(d.payout.label);
   return (
     <>
       <p class="muted small">{t.occasions[d.occasion as keyof typeof t.occasions] ?? t.occasions.other}</p>
@@ -80,7 +101,12 @@ function DriveBody(props: { d: PublicDrive; app: AppInfo }) {
         <Money value={d.raised} size="xl" />
         <span class="of">{t.drive.receivedOfTarget(kes(d.target))}</span>
       </div>
-      <Meter raised={d.raised} outstanding={d.outstanding} target={d.target} label={t.drive.barLabel(kes(d.raised), kes(d.outstanding))} />
+      <Meter
+        raised={d.raised}
+        outstanding={d.outstanding}
+        target={d.target}
+        label={t.drive.barLabel(kes(d.raised), kes(d.outstanding))}
+      />
       <ul class="legend" aria-hidden="true">
         <li>
           <span class="swatch" /> {t.common.received}
@@ -91,7 +117,8 @@ function DriveBody(props: { d: PublicDrive; app: AppInfo }) {
       </ul>
       <p>
         {d.pledge_count > 0 ? `${t.drive.promisedLine(kes(d.outstanding), d.pledge_count)} ` : ''}
-        <strong>{d.status === 'open' ? t.home.daysLeft(d.days_left) : t.home.closedTag}</strong> · {t.drive.deadline(dayLabel(d.deadline))}
+        <strong>{d.status === 'open' ? t.home.daysLeft(d.days_left) : t.home.closedTag}</strong> ·{' '}
+        {t.drive.deadline(dayLabel(d.deadline))}
       </p>
 
       {d.status === 'closed' && <div class="notice notice-ok">{t.drive.closedNote}</div>}
@@ -197,7 +224,9 @@ function PledgeFormBody(props: { d: PublicDrive }) {
     return (
       <>
         <h1 tabIndex={-1}>{t.pledge.title}</h1>
-        <div class="notice notice-warn">{d.status === 'closed' ? t.drive.closedNote : d.held ? t.drive.heldNote : t.drive.deadlinePassedNote}</div>
+        <div class="notice notice-warn">
+          {d.status === 'closed' ? t.drive.closedNote : d.held ? t.drive.heldNote : t.drive.deadlinePassedNote}
+        </div>
         <A href={`/d/${d.id}`} class="btn btn-secondary">
           {t.status.backToDrive}
         </A>
@@ -245,13 +274,49 @@ function PledgeFormBody(props: { d: PublicDrive }) {
       <p>{t.pledge.lead}</p>
       <form onSubmit={submit} noValidate>
         <Field id="amount" label={t.pledge.amount} hint={t.pledge.amountHint} error={errors.amount}>
-          {(aria) => <input {...aria} class="amount-input" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" value={amount} onInput={(e) => setAmount((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              class="amount-input"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              enterKeyHint="next"
+              value={amount}
+              onInput={(e) => setAmount((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
-        <Field id="promise_date" label={t.pledge.promiseDate} hint={`${t.pledge.promiseHint} (${dayShortLabel(d.deadline)})`} error={errors.promise_date}>
-          {(aria) => <input {...aria} type="date" min={today} max={d.deadline} value={date} onInput={(e) => setDate((e.target as HTMLInputElement).value)} />}
+        <Field
+          id="promise_date"
+          label={t.pledge.promiseDate}
+          hint={`${t.pledge.promiseHint} (${dayShortLabel(d.deadline)})`}
+          error={errors.promise_date}
+        >
+          {(aria) => (
+            <input
+              {...aria}
+              type="date"
+              min={today}
+              max={d.deadline}
+              value={date}
+              onInput={(e) => setDate((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <Field id="name" label={t.pledge.name} hint={t.pledge.nameHint} error={errors.name} optional>
-          {(aria) => <input {...aria} type="text" autoComplete="name" enterKeyHint="next" maxLength={40} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="text"
+              autoComplete="name"
+              enterKeyHint="next"
+              maxLength={40}
+              value={name}
+              onInput={(e) => setName((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <label class="choice">
           <input type="checkbox" checked={show} onChange={(e) => setShow((e.target as HTMLInputElement).checked)} />
@@ -261,7 +326,17 @@ function PledgeFormBody(props: { d: PublicDrive }) {
           </span>
         </label>
         <Field id="phone" label={t.pledge.phone} hint={t.pledge.phoneHint} error={errors.phone}>
-          {(aria) => <input {...aria} type="tel" inputMode="tel" autoComplete="tel-national" enterKeyHint="done" value={phone} onInput={(e) => setPhone((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              enterKeyHint="done"
+              value={phone}
+              onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <ErrorNote error={topError} />
         <button type="submit" class="btn btn-primary btn-block" disabled={busy}>
@@ -304,7 +379,9 @@ export function PledgePage(props: { id: string; isNew: boolean }) {
           <>
             <h1 tabIndex={-1}>{props.isNew ? t.pledge.madeTitle : t.pledge.summary}</h1>
             <p class="muted">{p.drive.title}</p>
-            {props.isNew && p.status === 'active' && <p>{t.pledge.madeBody(kes(p.amount), dayLabel(p.promise_date))}</p>}
+            {props.isNew && p.status === 'active' && (
+              <p>{t.pledge.madeBody(kes(p.amount), dayLabel(p.promise_date))}</p>
+            )}
             {done && (
               <div class="notice notice-ok" role="status">
                 {done}
@@ -336,7 +413,17 @@ export function PledgePage(props: { id: string; isNew: boolean }) {
               <dd>{dayLabel(p.promise_date)}</dd>
             </dl>
             <p>
-              <StatusMark kind={p.state === 'fulfilled' ? 'ok' : p.state === 'withdrawn' ? 'off' : p.timing === 'overdue' ? 'warn' : 'wait'}>
+              <StatusMark
+                kind={
+                  p.state === 'fulfilled'
+                    ? 'ok'
+                    : p.state === 'withdrawn'
+                      ? 'off'
+                      : p.timing === 'overdue'
+                        ? 'warn'
+                        : 'wait'
+                }
+              >
                 {t.pledge.states[p.state]}
                 {p.timing === 'overdue' || p.timing === 'due_today' ? `. ${t.pledge.timing[p.timing]}` : ''}
               </StatusMark>
@@ -386,7 +473,16 @@ export function PledgePage(props: { id: string; isNew: boolean }) {
                 </button>
               </p>
             )}
-            <Confirm open={confirm} title={t.pledge.withdrawTitle} yes={t.pledge.withdrawConfirm} no={t.common.cancel} danger busy={busy} onYes={withdraw} onNo={() => setConfirm(false)}>
+            <Confirm
+              open={confirm}
+              title={t.pledge.withdrawTitle}
+              yes={t.pledge.withdrawConfirm}
+              no={t.common.cancel}
+              danger
+              busy={busy}
+              onYes={withdraw}
+              onNo={() => setConfirm(false)}
+            >
               <p>{t.pledge.withdrawBody}</p>
             </Confirm>
           </>
@@ -398,11 +494,26 @@ export function PledgePage(props: { id: string; isNew: boolean }) {
 
 /* ------------------------------------------------------------------ pay */
 
-const scenarioOrder = ['success', 'wrong_pin', 'insufficient_funds', 'cancelled_by_user', 'timeout_no_callback', 'duplicate_callback', 'late_success', 'callback_then_query_disagree', 'success_slow_confirm', 'push_failed', 'push_unknown'];
+const scenarioOrder = [
+  'success',
+  'wrong_pin',
+  'insufficient_funds',
+  'cancelled_by_user',
+  'timeout_no_callback',
+  'duplicate_callback',
+  'late_success',
+  'callback_then_query_disagree',
+  'success_slow_confirm',
+  'push_failed',
+  'push_unknown',
+];
 
 export function PayForm(props: { id: string; pledgeId: string | null; amount: string | null; app: AppInfo }) {
   const drive = useLoad(() => api<PublicDrive>('GET', `/api/pub/drives/${props.id}`), [props.id]);
-  const pledge = useLoad(() => (props.pledgeId ? api<PledgeInfo>('GET', `/api/pub/pledges/${props.pledgeId}`) : Promise.resolve(null)), [props.pledgeId]);
+  const pledge = useLoad(
+    () => (props.pledgeId ? api<PledgeInfo>('GET', `/api/pub/pledges/${props.pledgeId}`) : Promise.resolve(null)),
+    [props.pledgeId],
+  );
   useTitle(t.pay.title);
   return (
     <div class="page">
@@ -424,7 +535,9 @@ export function PayForm(props: { id: string; pledgeId: string | null; amount: st
 function PayFormBody(props: { d: PublicDrive; app: AppInfo; pledge: PledgeInfo | null; initialAmount: string | null }) {
   const { d, app } = props;
   const sandbox = app.gateway_kind === 'sandbox';
-  const [amount, setAmount] = useState(props.initialAmount && /^\d+$/.test(props.initialAmount) ? props.initialAmount : '');
+  const [amount, setAmount] = useState(
+    props.initialAmount && /^\d+$/.test(props.initialAmount) ? props.initialAmount : '',
+  );
   // In the sandbox nothing is carried over and the browser may not fill the number in: the person types their own, every time.
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
@@ -435,7 +548,8 @@ function PayFormBody(props: { d: PublicDrive; app: AppInfo; pledge: PledgeInfo |
   const [busy, setBusy] = useState(false);
   const [topError, setTopError] = useState<string | null>(null);
   const key = useRef({ sig: '', key: newKey() });
-  const pledge = props.pledge && props.pledge.status === 'active' && props.pledge.drive.id === d.id ? props.pledge : null;
+  const pledge =
+    props.pledge && props.pledge.status === 'active' && props.pledge.drive.id === d.id ? props.pledge : null;
   const order = ['amount', 'phone', 'name', 'sandbox_ack'];
 
   if (!d.accepts.payments) {
@@ -465,7 +579,14 @@ function PayFormBody(props: { d: PublicDrive; app: AppInfo; pledge: PledgeInfo |
     if (key.current.sig !== sig) key.current = { sig, key: newKey() };
     setBusy(true);
     try {
-      const body: Record<string, unknown> = { checkout_key: key.current.key, phone, amount: Number(amount), pledge_id: pledge?.id, name: name.trim() || undefined, show_name: show };
+      const body: Record<string, unknown> = {
+        checkout_key: key.current.key,
+        phone,
+        amount: Number(amount),
+        pledge_id: pledge?.id,
+        name: name.trim() || undefined,
+        show_name: show,
+      };
       if (sandbox) body.sandbox_ack = ack;
       else if (app.scenarios.length) body.scenario = scenario;
       const p = await api<{ id: string }>('POST', `/api/pub/drives/${d.id}/pay`, body);
@@ -502,17 +623,54 @@ function PayFormBody(props: { d: PublicDrive; app: AppInfo; pledge: PledgeInfo |
       )}
       <form onSubmit={submit} noValidate>
         <Field id="amount" label={t.pay.amount} hint={t.pay.amountHint(kes(app.max_payment_kes))} error={errors.amount}>
-          {(aria) => <input {...aria} class="amount-input" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" value={amount} onInput={(e) => setAmount((e.target as HTMLInputElement).value)} />}
+          {(aria) => (
+            <input
+              {...aria}
+              class="amount-input"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              enterKeyHint="next"
+              value={amount}
+              onInput={(e) => setAmount((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
-        <Field id="phone" label={t.pay.phone} hint={phoneState.state === 'partial' ? t.pay.phoneTyping : t.pay.phoneHint} error={errors.phone}>
-          {(aria) => <input {...aria} type="tel" inputMode="tel" autoComplete={sandbox ? 'off' : 'tel-national'} enterKeyHint="next" value={phone} onInput={(e) => setPhone((e.target as HTMLInputElement).value)} />}
+        <Field
+          id="phone"
+          label={t.pay.phone}
+          hint={phoneState.state === 'partial' ? t.pay.phoneTyping : t.pay.phoneHint}
+          error={errors.phone}
+        >
+          {(aria) => (
+            <input
+              {...aria}
+              type="tel"
+              inputMode="tel"
+              autoComplete={sandbox ? 'off' : 'tel-national'}
+              enterKeyHint="next"
+              value={phone}
+              onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
+            />
+          )}
         </Field>
         <details class="more">
           <summary>
             {t.pay.name} ({t.common.optional})
           </summary>
           <Field id="name" label={t.pay.name} hint={t.pay.nameHint} error={errors.name} optional>
-            {(aria) => <input {...aria} type="text" autoComplete="name" enterKeyHint="done" maxLength={40} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />}
+            {(aria) => (
+              <input
+                {...aria}
+                type="text"
+                autoComplete="name"
+                enterKeyHint="done"
+                maxLength={40}
+                value={name}
+                onInput={(e) => setName((e.target as HTMLInputElement).value)}
+              />
+            )}
           </Field>
           <label class="choice">
             <input type="checkbox" checked={show} onChange={(e) => setShow((e.target as HTMLInputElement).checked)} />
@@ -540,7 +698,14 @@ function PayFormBody(props: { d: PublicDrive; app: AppInfo; pledge: PledgeInfo |
         {sandbox && (
           <div class="ack">
             <label class="choice">
-              <input id="sandbox_ack" type="checkbox" checked={ack} aria-invalid={Boolean(errors.sandbox_ack)} aria-describedby={errors.sandbox_ack ? 'sandbox_ack-err' : undefined} onChange={(e) => setAck((e.target as HTMLInputElement).checked)} />
+              <input
+                id="sandbox_ack"
+                type="checkbox"
+                checked={ack}
+                aria-invalid={Boolean(errors.sandbox_ack)}
+                aria-describedby={errors.sandbox_ack ? 'sandbox_ack-err' : undefined}
+                onChange={(e) => setAck((e.target as HTMLInputElement).checked)}
+              />
               <span>{t.pay.sandboxAck}</span>
             </label>
             {errors.sandbox_ack && (

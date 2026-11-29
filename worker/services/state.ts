@@ -37,7 +37,12 @@ export async function ledgerRows(db: D1Database, driveId: string): Promise<Ledge
     )
     .bind(driveId)
     .all<LedgerRow>();
-  return r.results.map((e) => ({ ...e, kind: e.kind as EntryKind, debit: e.debit as Account, credit: e.credit as Account }));
+  return r.results.map((e) => ({
+    ...e,
+    kind: e.kind as EntryKind,
+    debit: e.debit as Account,
+    credit: e.credit as Account,
+  }));
 }
 
 export interface PledgeRow {
@@ -64,7 +69,10 @@ export async function pledgeRows(db: D1Database, driveId: string): Promise<Pledg
 }
 
 /** Payments that count: verified M-Pesa payments that reached the ledger, and approved cash. */
-export async function countedPayments(db: D1Database, driveId: string): Promise<{ pledgeId: string | null; amount: number }[]> {
+export async function countedPayments(
+  db: D1Database,
+  driveId: string,
+): Promise<{ pledgeId: string | null; amount: number }[]> {
   const r = await db
     .prepare(
       `SELECT pledge_id AS pledgeId, amount FROM contributions WHERE drive_id = ? AND counted = 1
@@ -95,9 +103,18 @@ export interface DriveState {
 }
 
 export async function driveState(db: D1Database, drive: DriveRow, now: number): Promise<DriveState> {
-  const [ledger, pledges, paid] = await Promise.all([ledgerRows(db, drive.id), pledgeRows(db, drive.id), countedPayments(db, drive.id)]);
+  const [ledger, pledges, paid] = await Promise.all([
+    ledgerRows(db, drive.id),
+    pledgeRows(db, drive.id),
+    countedPayments(db, drive.id),
+  ]);
   const today = nairobiDate(now);
-  const inputs: PledgeInput[] = pledges.map((p) => ({ id: p.id, amount: p.amount, promiseDate: p.promise_date, status: p.status }));
+  const inputs: PledgeInput[] = pledges.map((p) => ({
+    id: p.id,
+    amount: p.amount,
+    promiseDate: p.promise_date,
+    status: p.status,
+  }));
   const alloc = allocate(inputs, paid, today);
   return {
     ledger,

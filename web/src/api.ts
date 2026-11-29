@@ -37,7 +37,12 @@ export async function api<T>(
   if (opts.background) headers['X-Background'] = '1';
   let res: Response;
   try {
-    res = await fetch(path, { method, headers, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(path, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   } catch {
     throw new ApiError(0, 'offline', 'No connection.');
   }
@@ -146,7 +151,18 @@ export interface PledgeInfo {
   drive: { id: string; title: string; status: 'open' | 'closed'; accepts_payments: boolean };
 }
 
-export type Stage = 'requesting' | 'no_answer' | 'pending' | 'confirming' | 'paid' | 'failed' | 'cancelled' | 'timed_out' | 'needs_review' | 'after_close' | 'recorded';
+export type Stage =
+  | 'requesting'
+  | 'no_answer'
+  | 'pending'
+  | 'confirming'
+  | 'paid'
+  | 'failed'
+  | 'cancelled'
+  | 'timed_out'
+  | 'needs_review'
+  | 'after_close'
+  | 'recorded';
 
 export interface PaymentInfo {
   id: string;
@@ -201,7 +217,16 @@ export interface LedgerInfo {
   drive: { id: string; title: string; status: 'open' | 'closed'; target: number; closed_at: string | null };
   committee: { name: string; role: Role }[];
   entries: LedgerEntry[];
-  totals: { raised: number; mpesa: number; cash: number; spent: number; disposed: number; balance: number; pledged: number; pledges_outstanding: number };
+  totals: {
+    raised: number;
+    mpesa: number;
+    cash: number;
+    spent: number;
+    disposed: number;
+    balance: number;
+    pledged: number;
+    pledges_outstanding: number;
+  };
   reconciles: boolean;
   report: null | {
     raised: number;
@@ -236,14 +261,71 @@ export interface DeskPledge {
 
 export interface Desk {
   me: { member_id: string; role: Role; name: string };
-  drive: { id: string; title: string; status: 'open' | 'closed'; held: boolean; target: number; deadline: string; days_left: number; payout: { kind: 'till' | 'number'; label: string } };
+  drive: {
+    id: string;
+    title: string;
+    status: 'open' | 'closed';
+    held: boolean;
+    target: number;
+    deadline: string;
+    days_left: number;
+    payout: { kind: 'till' | 'number'; label: string };
+  };
   committee: { member_id: string; name: string; role: Role }[];
-  money: { raised: number; mpesa: number; cash: number; spent: number; balance: number; pledged: number; outstanding: number; gifts: number };
+  money: {
+    raised: number;
+    mpesa: number;
+    cash: number;
+    spent: number;
+    balance: number;
+    pledged: number;
+    outstanding: number;
+    gifts: number;
+  };
   pledges: DeskPledge[];
-  cash: { id: string; amount: number; given_by: string; show_name: boolean; note: string | null; status: EntryStatus; recorded_by: string; counted_by: string; pledge_id: string | null; from_review: boolean; at: string; can_decide: boolean }[];
-  spends: { id: string; amount: number; payee: string; purpose: string; evidence_ref: string; status: EntryStatus; proposed_by: string; at: string; can_decide: boolean }[];
-  closure: null | { id: string; disposition: 'returned' | 'carried'; carried_to: string | null; status: EntryStatus; proposed_by: string; can_decide: boolean };
-  attention: { id: string; amount: number; masked: string | null; reasons: string[]; mpesa_receipt: string | null; at: string; can_resolve: boolean; kind: 'review' | 'after_close' }[];
+  cash: {
+    id: string;
+    amount: number;
+    given_by: string;
+    show_name: boolean;
+    note: string | null;
+    status: EntryStatus;
+    recorded_by: string;
+    counted_by: string;
+    pledge_id: string | null;
+    from_review: boolean;
+    at: string;
+    can_decide: boolean;
+  }[];
+  spends: {
+    id: string;
+    amount: number;
+    payee: string;
+    purpose: string;
+    evidence_ref: string;
+    status: EntryStatus;
+    proposed_by: string;
+    at: string;
+    can_decide: boolean;
+  }[];
+  closure: null | {
+    id: string;
+    disposition: 'returned' | 'carried';
+    carried_to: string | null;
+    status: EntryStatus;
+    proposed_by: string;
+    can_decide: boolean;
+  };
+  attention: {
+    id: string;
+    amount: number;
+    masked: string | null;
+    reasons: string[];
+    mpesa_receipt: string | null;
+    at: string;
+    can_resolve: boolean;
+    kind: 'review' | 'after_close';
+  }[];
   waiting_for_me: number;
   accepts: Accepts;
   today: string;
