@@ -99,7 +99,14 @@ for (const [name, path] of [
   await page.getByRole('link', { name: 'Harambee: Home' }).waitFor();
   out.offline_reload = {
     shell_visible_ms: Date.now() - t0,
-    offline_notice: await page.getByText('You are offline.').first().isVisible(),
+    offline_notice: await page
+      .getByText('You are offline.')
+      .first()
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ),
   };
   await ctx.close();
 }

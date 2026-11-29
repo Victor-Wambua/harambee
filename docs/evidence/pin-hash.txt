@@ -1,0 +1,7 @@
+# PBKDF2-SHA256 timing in Node 26 on a developer laptop (not the Workers runtime)
+  1000 iterations: median 0.12 ms, p95 0.17 ms
+  5000 iterations: median 0.48 ms, p95 0.51 ms
+ 10000 iterations: median 0.91 ms, p95 0.95 ms
+ 20000 iterations: median 1.72 ms, p95 1.82 ms
+ 50000 iterations: median 4.23 ms, p95 4.34 ms
+100000 iterations: median 8.42 ms, p95 8.52 ms

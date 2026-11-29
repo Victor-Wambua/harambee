@@ -2,44 +2,44 @@
   "profile": "mobile: 390x844, 4x CPU, Slow 4G (1.6 Mbit/s down, 750 kbit/s up, 150 ms)",
   "pages": {
     "home /": {
-      "lcp_ms": 772,
+      "lcp_ms": 760,
       "cls": 0.0289,
       "transfer_kb": 40.5,
       "requests": 7,
-      "networkidle_ms": 1584
+      "networkidle_ms": 1551
     },
     "drive page /d/<id>": {
-      "lcp_ms": 944,
+      "lcp_ms": 936,
       "cls": 0,
       "transfer_kb": 40.9,
       "requests": 7,
-      "networkidle_ms": 1424,
-      "inp_proxy_ms": 56,
-      "interactions_measured": 31
+      "networkidle_ms": 1405,
+      "inp_proxy_ms": 48,
+      "interactions_measured": 36
     },
     "public ledger /d/<id>/ledger": {
-      "lcp_ms": 952,
+      "lcp_ms": 956,
       "cls": 0,
       "transfer_kb": 40.9,
       "requests": 7,
-      "networkidle_ms": 1424
+      "networkidle_ms": 1423
     },
     "sign-in /sign-in": {
-      "lcp_ms": 772,
+      "lcp_ms": 740,
       "cls": 0,
       "transfer_kb": 40,
       "requests": 6,
-      "networkidle_ms": 1415
+      "networkidle_ms": 1377
     }
   },
   "offline_reload": {
     "shell_visible_ms": 22,
-    "offline_notice": false
+    "offline_notice": true
   },
   "build_gzip_bytes": {
-    "shell_js": 32080,
+    "shell_js": 32083,
     "css": 4164,
     "html": 542,
-    "first_load_total_estimate": 36786
+    "first_load_total_estimate": 36789
   }
 }
