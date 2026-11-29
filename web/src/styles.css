@@ -300,6 +300,12 @@ th.num,
   background: var(--bad-soft);
   color: var(--bad);
 }
+.banners-slot {
+  min-height: 45px;
+}
+main {
+  min-height: 100svh;
+}
 .demo-bar {
   background: var(--paper-2);
   border-bottom: 1px solid var(--rule-strong);

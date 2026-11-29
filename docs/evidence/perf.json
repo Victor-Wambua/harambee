@@ -1,0 +1,45 @@
+{
+  "profile": "mobile: 390x844, 4x CPU, Slow 4G (1.6 Mbit/s down, 750 kbit/s up, 150 ms)",
+  "pages": {
+    "home /": {
+      "lcp_ms": 772,
+      "cls": 0.0289,
+      "transfer_kb": 40.5,
+      "requests": 7,
+      "networkidle_ms": 1584
+    },
+    "drive page /d/<id>": {
+      "lcp_ms": 944,
+      "cls": 0,
+      "transfer_kb": 40.9,
+      "requests": 7,
+      "networkidle_ms": 1424,
+      "inp_proxy_ms": 56,
+      "interactions_measured": 31
+    },
+    "public ledger /d/<id>/ledger": {
+      "lcp_ms": 952,
+      "cls": 0,
+      "transfer_kb": 40.9,
+      "requests": 7,
+      "networkidle_ms": 1424
+    },
+    "sign-in /sign-in": {
+      "lcp_ms": 772,
+      "cls": 0,
+      "transfer_kb": 40,
+      "requests": 6,
+      "networkidle_ms": 1415
+    }
+  },
+  "offline_reload": {
+    "shell_visible_ms": 22,
+    "offline_notice": false
+  },
+  "build_gzip_bytes": {
+    "shell_js": 32080,
+    "css": 4164,
+    "html": 542,
+    "first_load_total_estimate": 36786
+  }
+}

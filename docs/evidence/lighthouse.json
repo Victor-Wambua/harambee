@@ -1,0 +1,67 @@
+{
+  "tool": "lighthouse",
+  "preset": "mobile (default)",
+  "note": "lab run on a developer machine against a local Worker",
+  "pages": {
+    "home": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1676,
+      "cls": 0.0443,
+      "tbt_ms": 0,
+      "failed": []
+    },
+    "drive": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1673,
+      "cls": 0,
+      "tbt_ms": 0,
+      "failed": []
+    },
+    "ledger": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1665,
+      "cls": 0,
+      "tbt_ms": 0,
+      "failed": []
+    },
+    "ledger-closed": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1666,
+      "cls": 0,
+      "tbt_ms": 0,
+      "failed": []
+    },
+    "verify": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1666,
+      "cls": 0,
+      "tbt_ms": 0,
+      "failed": []
+    },
+    "sign-in": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1666,
+      "cls": 0,
+      "tbt_ms": 0,
+      "failed": []
+    }
+  }
+}

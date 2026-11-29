@@ -38,6 +38,8 @@ function DemoBar(props: { firstDriveId: string | null }) {
 
 export function Banners(props: { app: AppInfo | null | undefined; online: boolean; firstDriveId: string | null }) {
   const kind = props.app?.gateway_kind;
+  // Before the first answer from the server, keep the one-line height the demo bar will take, so the page does not jump.
+  if (!props.app && props.online) return <div class="banners-slot" aria-hidden="true" />;
   const mock = kind === 'mock' && props.app?.demo;
   if (!mock && kind !== 'sandbox' && kind !== 'unknown' && props.online) return null;
   return (

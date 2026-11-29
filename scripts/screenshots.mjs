@@ -94,6 +94,7 @@ const browser = await chromium.launch({
   executablePath: process.env.PW_CHROMIUM || process.env.CHROME_PATH || undefined,
 });
 let count = 0;
+let phoneSeq = Math.floor(Math.random() * 1000);
 
 async function shot(page, name) {
   let clip;
@@ -179,9 +180,12 @@ for (const scheme of ['light', 'dark']) {
     // A live prompt: the waiting state, then the "confirming" state the gateway holds before it calls a payment paid.
     await visit(page, `/d/${fresh}/pay`, h1('Pay by M-Pesa prompt'));
     await page.getByLabel('Amount (KES)').fill('500');
-    await page.getByLabel('Your M-Pesa number').fill('0733 111 222');
+    await page.getByLabel('Your M-Pesa number').fill(`07${String(33000000 + ++phoneSeq * 7919).slice(0, 8)}`);
     await page.getByRole('button', { name: /Send the prompt/ }).click();
-    await h1('Check your phone')(page);
+    await h1('Check your phone')(page).catch(async (e) => {
+      console.error(await page.locator('main').innerText());
+      throw e;
+    });
     await shot(page, `payment-waiting-${width}-${scheme}`);
     await h1('Confirming')(page);
     await shot(page, `payment-confirming-${width}-${scheme}`);
@@ -211,6 +215,26 @@ for (const scheme of ['light', 'dark']) {
     await shot(s.page, `new-drive-${width}-${scheme}`);
     await s.ctx.close();
   }
+}
+// An in-app browser (a link opened inside a chat or social app): narrow, short, mobile user agent, no install prompt.
+for (const scheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 560 },
+    colorScheme: scheme,
+    serviceWorkers: 'block',
+    isMobile: true,
+    hasTouch: true,
+    userAgent:
+      'Mozilla/5.0 (Linux; Android 13; Pixel 6 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/450.0.0.0;]',
+  });
+  const page = await ctx.newPage();
+  await visit(page, `/d/${open}`, h1(/Mwangaza/));
+  await shot(page, `inapp-drive-${scheme}`);
+  await visit(page, `/d/${open}/ledger`, h1('Public ledger'));
+  await shot(page, `inapp-ledger-${scheme}`);
+  await visit(page, `/d/${fresh}/pay`, h1('Pay by M-Pesa prompt'));
+  await shot(page, `inapp-pay-${scheme}`);
+  await ctx.close();
 }
 await browser.close();
 console.log(`Saved ${count} screenshots in ${OUT}`);
