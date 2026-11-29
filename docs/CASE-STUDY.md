@@ -59,13 +59,13 @@ looked at as it is built rather than at the end. Commit after every file from th
 
 ## Numbers
 
-| | |
-|---|---|
-| Unit tests (property tests included) | 143 |
-| Integration tests, in the Workers runtime | 162 |
-| End-to-end specs (Chromium phone project) | 17 |
-| Domain coverage | 100 % statements, 99.25 % branches |
-| Shell JS, gzip | 32 KB (budget 150 KB) |
-| Lighthouse mobile (lab) | 100 / 100 / 100 / 100 on six pages |
-| axe serious or critical | 0, every view, 320 and 1440 px, both themes |
-| Production dependencies | 2 (hono, preact), 0 known vulnerabilities |
+|                                           |                                             |
+| ----------------------------------------- | ------------------------------------------- |
+| Unit tests (property tests included)      | 143                                         |
+| Integration tests, in the Workers runtime | 162                                         |
+| End-to-end specs (Chromium phone project) | 17                                          |
+| Domain coverage                           | 100 % statements, 99.25 % branches          |
+| Shell JS, gzip                            | 32 KB (budget 150 KB)                       |
+| Lighthouse mobile (lab)                   | 100 / 100 / 100 / 100 on six pages          |
+| axe serious or critical                   | 0, every view, 320 and 1440 px, both themes |
+| Production dependencies                   | 2 (hono, preact), 0 known vulnerabilities   |

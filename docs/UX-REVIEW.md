@@ -5,28 +5,28 @@ are in `docs/screenshots/` (names below are prefixes; add `-<width>-<light|dark>
 
 ## Core flows and their steps
 
-| Flow | Steps from the shared link | Notes |
-|---|---|---|
-| Pledge | 1 open page, 2 Pledge, 3 amount, date and phone, 4 submit: **4** | No account. The pledge page offers "Pay now" right away. |
-| Pay | 1 open page, 2 Pay now, 3 amount and phone, 4 send, 5 approve on the phone: **5** (4 in the app) | The screen says "Check your phone", then "Confirming", then "Paid". It never says Paid early. |
-| Check a receipt | 1 receipt link or Check a receipt, 2 enter the code: **2** | Case-insensitive code; clear "genuine" or "not found". |
-| Record cash (committee) | 1 sign in, 2 drive, 3 Record cash, 4 form, 5 submit: **5** | States that a second member must approve. |
-| Approve | 1 sign in, 2 drive, 3 Approve, 4 confirm in a dialog: **4** | The dialog says it cannot be undone. |
+| Flow                    | Steps from the shared link                                                                       | Notes                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Pledge                  | 1 open page, 2 Pledge, 3 amount, date and phone, 4 submit: **4**                                 | No account. The pledge page offers "Pay now" right away.                                      |
+| Pay                     | 1 open page, 2 Pay now, 3 amount and phone, 4 send, 5 approve on the phone: **5** (4 in the app) | The screen says "Check your phone", then "Confirming", then "Paid". It never says Paid early. |
+| Check a receipt         | 1 receipt link or Check a receipt, 2 enter the code: **2**                                       | Case-insensitive code; clear "genuine" or "not found".                                        |
+| Record cash (committee) | 1 sign in, 2 drive, 3 Record cash, 4 form, 5 submit: **5**                                       | States that a second member must approve.                                                     |
+| Approve                 | 1 sign in, 2 drive, 3 Approve, 4 confirm in a dialog: **4**                                      | The dialog says it cannot be undone.                                                          |
 
 ## Heuristics
 
-| # | Heuristic | What the product does | Evidence |
-|---|---|---|---|
-| 1 | Visibility of system status | Payment has three visible states; the meter separates received from promised; the ledger says "Reconciled"; the offline bar appears at once; the demo bar says the data is shared. | `payment-waiting`, `payment-confirming`, `payment-paid`, `ledger` |
-| 2 | Match with the real world | Words people use: pledge, harambee, till, treasurer. KES with thousands separators. Dates as "Sun, 20 Dec 2026". | `drive` |
-| 3 | User control and freedom | A pledge can be taken back (and the stored details erased); back works everywhere; the approve dialog can be cancelled. Spending cannot be undone, and says so before the click. | `approve-dialog`, `pledge-made` |
-| 4 | Consistency | One button style per importance; one status shape set; the same card pattern on every desk section. | `desk-treasurer` |
-| 5 | Error prevention | Whole shillings only; per-payment cap shown beside the field; a recorder cannot approve (the button is absent, with the reason); a closed drive offers no pay button. | `pledge-errors`, `desk-approver` |
-| 6 | Recognition rather than recall | The desk lists what is waiting for *you*; the pledge page shows what is still to pay. | `desk-list` |
-| 7 | Flexibility and efficiency | Pay now from a pledge fills the amount left; phone number accepts three formats; keyboard order follows reading order. | `pay` |
-| 8 | Aesthetic and minimal design | One accent colour, one serif for headings, system sans for text. Long ledgers collapse after 12 entries; paid pledges collapse on the desk. | `ledger`, `desk-treasurer` |
-| 9 | Help recognise and recover from errors | Every error says what happened and what to do; trigger errors are translated; a gateway outage says "we do not know yet; do not pay again". | `pledge-errors`, `payment-waiting` |
-| 10 | Help and documentation | The demo bar's "Try this" lists a seven-step path; hints sit under fields; "Unverified organiser" is shown on every drive. | `home-details` |
+| #   | Heuristic                              | What the product does                                                                                                                                                              | Evidence                                                          |
+| --- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1   | Visibility of system status            | Payment has three visible states; the meter separates received from promised; the ledger says "Reconciled"; the offline bar appears at once; the demo bar says the data is shared. | `payment-waiting`, `payment-confirming`, `payment-paid`, `ledger` |
+| 2   | Match with the real world              | Words people use: pledge, harambee, till, treasurer. KES with thousands separators. Dates as "Sun, 20 Dec 2026".                                                                   | `drive`                                                           |
+| 3   | User control and freedom               | A pledge can be taken back (and the stored details erased); back works everywhere; the approve dialog can be cancelled. Spending cannot be undone, and says so before the click.   | `approve-dialog`, `pledge-made`                                   |
+| 4   | Consistency                            | One button style per importance; one status shape set; the same card pattern on every desk section.                                                                                | `desk-treasurer`                                                  |
+| 5   | Error prevention                       | Whole shillings only; per-payment cap shown beside the field; a recorder cannot approve (the button is absent, with the reason); a closed drive offers no pay button.              | `pledge-errors`, `desk-approver`                                  |
+| 6   | Recognition rather than recall         | The desk lists what is waiting for _you_; the pledge page shows what is still to pay.                                                                                              | `desk-list`                                                       |
+| 7   | Flexibility and efficiency             | Pay now from a pledge fills the amount left; phone number accepts three formats; keyboard order follows reading order.                                                             | `pay`                                                             |
+| 8   | Aesthetic and minimal design           | One accent colour, one serif for headings, system sans for text. Long ledgers collapse after 12 entries; paid pledges collapse on the desk.                                        | `ledger`, `desk-treasurer`                                        |
+| 9   | Help recognise and recover from errors | Every error says what happened and what to do; trigger errors are translated; a gateway outage says "we do not know yet; do not pay again".                                        | `pledge-errors`, `payment-waiting`                                |
+| 10  | Help and documentation                 | The demo bar's "Try this" lists a seven-step path; hints sit under fields; "Unverified organiser" is shown on every drive.                                                         | `home-details`                                                    |
 
 ## States designed
 

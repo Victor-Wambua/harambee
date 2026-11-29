@@ -9,9 +9,9 @@ One merchant **secret key** (not a publishable key) with permission to **create 
 secret key is capped by the gateway at **KES 150,000 per payment**; Harambee enforces the same cap and tells the
 contributor to pay in parts above it.
 
-| Deployment | `GATEWAY_URL` (a variable in `wrangler.jsonc`) | Use |
-|---|---|---|
-| default (`harambee`) | the **mock** gateway, `https://mpesa-gateway.victorwambua004.workers.dev` | public demo; no real money, no real phone prompt |
+| Deployment                       | `GATEWAY_URL` (a variable in `wrangler.jsonc`)                                       | Use                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| default (`harambee`)             | the **mock** gateway, `https://mpesa-gateway.victorwambua004.workers.dev`            | public demo; no real money, no real phone prompt                    |
 | `--env sandbox` (`harambee-sbx`) | the **Safaricom sandbox** gateway, `https://gateway-sbx.victorwambua004.workers.dev` | opt-in, a real prompt on a registered test phone, flat KES 1 charge |
 
 The key for each deployment is a different key, issued by the matching gateway.
@@ -20,14 +20,14 @@ The key for each deployment is a different key, issued by the matching gateway.
 
 Secrets (set with `wrangler secret put`):
 
-| Name | Needs | Purpose |
-|---|---|---|
-| `GATEWAY_SECRET_KEY` | the key above | create and read payments |
-| `SESSION_SECRET` | 32+ characters | sign session cookies |
-| `PIN_PEPPER` | 16+ characters | peppers every PIN hash |
-| `DATA_SECRET` | 32+ characters | encrypts the phone on a contribution; keys contributor short codes |
-| `SIGNING_SECRET` | 32+ characters | signs drive, pledge and receipt ids |
-| `OPERATOR_TOKEN` | 16+ characters, optional | demo reset; if unset, the operator routes do not exist |
+| Name                 | Needs                    | Purpose                                                            |
+| -------------------- | ------------------------ | ------------------------------------------------------------------ |
+| `GATEWAY_SECRET_KEY` | the key above            | create and read payments                                           |
+| `SESSION_SECRET`     | 32+ characters           | sign session cookies                                               |
+| `PIN_PEPPER`         | 16+ characters           | peppers every PIN hash                                             |
+| `DATA_SECRET`        | 32+ characters           | encrypts the phone on a contribution; keys contributor short codes |
+| `SIGNING_SECRET`     | 32+ characters           | signs drive, pledge and receipt ids                                |
+| `OPERATOR_TOKEN`     | 16+ characters, optional | demo reset; if unset, the operator routes do not exist             |
 
 Variables (in `wrangler.jsonc`, not secret): `GATEWAY_URL`, `DEMO_MODE` (`"true"` for the shared demo), `IDLE_LOCK_SECONDS` (180).
 
@@ -78,12 +78,12 @@ Then run the guided path on the banner's Details panel: pledge, pay, receipt, ap
 
 ## Retention, export, delete
 
-| Data | Kept | Then |
-|---|---|---|
-| Encrypted phone on a contribution | until it settles, at most 2 h | cleared |
-| Phone hash on a contribution | 24 h | cleared |
-| Hash and masked number on pledges and payments | 30 days after the drive closes | cleared |
-| Ledger, receipts, approvals, audit log | for the life of the drive | the record is the product |
+| Data                                           | Kept                           | Then                      |
+| ---------------------------------------------- | ------------------------------ | ------------------------- |
+| Encrypted phone on a contribution              | until it settles, at most 2 h  | cleared                   |
+| Phone hash on a contribution                   | 24 h                           | cleared                   |
+| Hash and masked number on pledges and payments | 30 days after the drive closes | cleared                   |
+| Ledger, receipts, approvals, audit log         | for the life of the drive      | the record is the product |
 
 A contributor can withdraw a pledge and erase their stored number from the pledge page. Committee members export the
 ledger as CSV from the public ledger page. The retention job runs in the cron (`worker/services/retention.ts`).

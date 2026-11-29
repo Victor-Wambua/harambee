@@ -11,11 +11,11 @@ Today most run on a WhatsApp group, a notebook and one person's phone. Three thi
 
 ## Who it is for
 
-| Person | What they need |
-|---|---|
-| **Contributor** (public, no account) | See the drive, promise an amount, pay by M-Pesa prompt, get a receipt, check where money went. |
+| Person                                                                           | What they need                                                                                  |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Contributor** (public, no account)                                             | See the drive, promise an amount, pay by M-Pesa prompt, get a receipt, check where money went.  |
 | **Committee member** (four roles: chair, treasurer, secretary, second signatory) | Record cash, propose spending, approve what someone else recorded or proposed, close the drive. |
-| **The owner of the demo** (operator) | Reset the shared demo. Nothing else. |
+| **The owner of the demo** (operator)                                             | Reset the shared demo. Nothing else.                                                            |
 
 Harambee does not hold money. Contributors pay the organiser's own till or number through an M-Pesa prompt that goes
 through a payment gateway; Harambee records what the gateway says and keeps the books.
@@ -23,7 +23,7 @@ through a payment gateway; Harambee records what the gateway says and keeps the 
 ## What it does
 
 - **Drives.** A title, a purpose, a target, a deadline, where the money goes (till or number) and a four-person committee.
-- **Pledges.** A promise with a date. The public page shows *received* (solid) and *promised, not yet paid* (hatched) apart. A pledge is never money.
+- **Pledges.** A promise with a date. The public page shows _received_ (solid) and _promised, not yet paid_ (hatched) apart. A pledge is never money.
 - **Contributions.** An M-Pesa prompt for any amount, optionally against a pledge. A payment counts only when the gateway says it succeeded and a receipt exists.
 - **Cash.** The treasurer records cash; a different member, never the recorder or counter, approves it before it counts.
 - **Spending.** One member proposes, a different one approves. Spending can never exceed the balance.

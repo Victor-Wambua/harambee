@@ -64,34 +64,34 @@ calls a live gateway.
 
 ## Verified and not verified
 
-| Claim | Status | Evidence |
-|---|---|---|
-| Money rules hold (no self-approval, no negative pot, append-only, closed drive) | Verified | `test/two-person.test.ts`, `test/schema.test.ts`, `test/model.test.ts` |
-| Payments: duplicates, late success, unreachable gateway | Verified | `test/payments.test.ts`, `test/unreachable.test.ts` |
-| Domain coverage | 100 % statements, 99.25 % branches | `npm run coverage` |
-| axe: no serious or critical issues, every view, 320 and 1440 px, both themes | Verified | [`docs/evidence/axe.json`](docs/evidence/axe.json) |
-| Lighthouse mobile, six pages | 100 / 100 / 100 / 100 (lab) | [`docs/evidence/lighthouse.json`](docs/evidence/lighthouse.json) |
-| Shell JS 32 KB gzip; first load about 37 KB; CLS 0 to 0.03; interaction 56 ms (proxy) | Verified (lab, 4x CPU, Slow 4G) | [`docs/evidence/perf.json`](docs/evidence/perf.json) |
-| Works offline after the first visit | Verified in Chromium | `e2e/pwa.spec.ts` |
-| Firefox and WebKit | Core flow in CI only | [CI `engines` job](.github/workflows/ci.yml) |
-| Real phones, tablets, screen readers | **Not verified** | owner checklist in [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md) |
-| A real M-Pesa prompt | **Not verified** here (mock gateway only; sandbox deployment is documented) | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) |
+| Claim                                                                                 | Status                                                                      | Evidence                                                               |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Money rules hold (no self-approval, no negative pot, append-only, closed drive)       | Verified                                                                    | `test/two-person.test.ts`, `test/schema.test.ts`, `test/model.test.ts` |
+| Payments: duplicates, late success, unreachable gateway                               | Verified                                                                    | `test/payments.test.ts`, `test/unreachable.test.ts`                    |
+| Domain coverage                                                                       | 100 % statements, 99.25 % branches                                          | `npm run coverage`                                                     |
+| axe: no serious or critical issues, every view, 320 and 1440 px, both themes          | Verified                                                                    | [`docs/evidence/axe.json`](docs/evidence/axe.json)                     |
+| Lighthouse mobile, six pages                                                          | 100 / 100 / 100 / 100 (lab)                                                 | [`docs/evidence/lighthouse.json`](docs/evidence/lighthouse.json)       |
+| Shell JS 32 KB gzip; first load about 37 KB; CLS 0 to 0.03; interaction 56 ms (proxy) | Verified (lab, 4x CPU, Slow 4G)                                             | [`docs/evidence/perf.json`](docs/evidence/perf.json)                   |
+| Works offline after the first visit                                                   | Verified in Chromium                                                        | `e2e/pwa.spec.ts`                                                      |
+| Firefox and WebKit                                                                    | Core flow in CI only                                                        | [CI `engines` job](.github/workflows/ci.yml)                           |
+| Real phones, tablets, screen readers                                                  | **Not verified**                                                            | owner checklist in [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)          |
+| A real M-Pesa prompt                                                                  | **Not verified** here (mock gateway only; sandbox deployment is documented) | [`docs/OPERATIONS.md`](docs/OPERATIONS.md)                             |
 
 ## When something fails
 
-| Failure | What the person sees | What the system does |
-|---|---|---|
-| Gateway unreachable when paying | "We could not reach the payment service, so we do not know if a prompt was sent." with advice to keep any M-Pesa message and tell the committee | Outcome unknown; the cron re-checks and settles or fails it |
-| Contributor closes the page mid-payment | Their receipt link works later | The cron finishes the check; no double charge (same idempotency key) |
-| Wrong PIN, no money, cancelled, timed out | The reason, in plain words, and a retry button | Payment marked failed with the reason; nothing enters the ledger |
-| Result arrives twice | Nothing visible | The second is ignored |
-| Approved after the time ran out, or the two checks disagree | "Needs review" | Held; never applied automatically; the committee sees it |
-| Payment succeeds after the drive closed | Held for review | Refused by a database trigger; never counted |
-| Two members approve at once | One succeeds; the other is told it was already decided | Unique approval per item rolls the second back |
-| Spending above the balance | "You cannot spend more than has been received" | Refused by service and trigger |
-| Offline | A bar says so; the last view is shown | Nothing is sent until back online |
-| Idle on a shared phone | The screen locks and asks for the PIN | Session kept 12 h at most |
-| Update available | A bar offers a reload | The service worker waits; no surprise reload |
+| Failure                                                     | What the person sees                                                                                                                            | What the system does                                                 |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Gateway unreachable when paying                             | "We could not reach the payment service, so we do not know if a prompt was sent." with advice to keep any M-Pesa message and tell the committee | Outcome unknown; the cron re-checks and settles or fails it          |
+| Contributor closes the page mid-payment                     | Their receipt link works later                                                                                                                  | The cron finishes the check; no double charge (same idempotency key) |
+| Wrong PIN, no money, cancelled, timed out                   | The reason, in plain words, and a retry button                                                                                                  | Payment marked failed with the reason; nothing enters the ledger     |
+| Result arrives twice                                        | Nothing visible                                                                                                                                 | The second is ignored                                                |
+| Approved after the time ran out, or the two checks disagree | "Needs review"                                                                                                                                  | Held; never applied automatically; the committee sees it             |
+| Payment succeeds after the drive closed                     | Held for review                                                                                                                                 | Refused by a database trigger; never counted                         |
+| Two members approve at once                                 | One succeeds; the other is told it was already decided                                                                                          | Unique approval per item rolls the second back                       |
+| Spending above the balance                                  | "You cannot spend more than has been received"                                                                                                  | Refused by service and trigger                                       |
+| Offline                                                     | A bar says so; the last view is shown                                                                                                           | Nothing is sent until back online                                    |
+| Idle on a shared phone                                      | The screen locks and asks for the PIN                                                                                                           | Session kept 12 h at most                                            |
+| Update available                                            | A bar offers a reload                                                                                                                           | The service worker waits; no surprise reload                         |
 
 ## Limits
 
