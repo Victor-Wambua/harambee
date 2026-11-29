@@ -144,8 +144,15 @@ export async function brokenFigures(page: Page): Promise<string[]> {
       if (!el.offsetParent) continue;
       const range = document.createRange();
       range.selectNodeContents(el);
-      const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-      if (tops.size > 1 && /\d/.test(el.textContent ?? '')) bad.push(el.textContent!.trim());
+      // Count lines by vertical overlap, so a smaller "KES" next to a large figure is still one line.
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0).sort((x, y) => x.top - y.top);
+      let lines = 0;
+      let bottom = -Infinity;
+      for (const r of rects) {
+        if (r.top >= bottom - 1) lines++;
+        bottom = Math.max(bottom, r.bottom);
+      }
+      if (lines > 1 && /\d/.test(el.textContent ?? '')) bad.push(el.textContent!.trim());
     }
     return bad;
   });

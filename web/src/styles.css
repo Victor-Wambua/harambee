@@ -664,6 +664,19 @@ textarea {
 .dl dd {
   margin: 0;
 }
+@media (max-width: 30rem) {
+  /* On a phone a label sits above its value, so a long value never pushes the page sideways. */
+  .dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .dl dt {
+    font-size: var(--step--1);
+  }
+  .dl dd {
+    margin-bottom: var(--s3);
+  }
+}
 
 .try {
   margin: var(--s4) 0;
