@@ -19,8 +19,8 @@
     {
       "binding": "DB",
       "database_name": "harambee",
-      // PLACEHOLDER. Replace with the id printed by `npx wrangler d1 create harambee` (docs/OPERATIONS.md).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The demo Worker's database, created with `npx wrangler d1 create harambee` (docs/OPERATIONS.md).
+      "database_id": "f3866a41-ccad-4cc5-a313-987223f003a0",
       "migrations_dir": "migrations",
     },
   ],

@@ -97,3 +97,13 @@ Delete the Worker and the D1 database from the Cloudflare dashboard, or `npx wra
 
 See `worker/lib/ratelimit.ts` (`LIMITS`). Notable: 5 payment requests per phone per 10 minutes (mirrors the gateway), 5 failed
 PINs lock a user with doubling back-off, 5 new drives per user per hour.
+
+## The deployed demo (recorded by the lead, 2026-11-29)
+
+- Worker `harambee` at `https://harambee.victorwambua004.workers.dev`, D1 database `harambee`.
+- A gateway secret key for this app was created by the lead in the mock gateway's `api_keys` table (label "Harambee demo secret
+  key") and stored only as this Worker's `GATEWAY_SECRET_KEY` secret. The value is not recorded anywhere else.
+- **No Cron Trigger is active.** The Cloudflare free plan allows 5 per account and the account was already at 5 across the
+  gateways, KioskPay and Pay Link, so the schedule in `wrangler.jsonc` was refused (error 10072). Effects: the nightly demo
+  reset and the retention job do not run, and a payment nobody is watching does not settle. The sample drives were seeded
+  by calling `POST /api/operator/reset` once. Fix: use a Workers Paid plan, or free a trigger on another Worker.
