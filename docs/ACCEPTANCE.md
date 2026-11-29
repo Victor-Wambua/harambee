@@ -4,7 +4,7 @@ Standard: <https://github.com/Victor-Wambua/engineering-standards/blob/main/QUAL
 
 A row is **Met** only with evidence. A row is **Not met** or **Not verified** otherwise, with the reason.
 
-- Final commit: the head of `main` when this file was last changed (`git log -1 -- docs/ACCEPTANCE.md`) CI: <https://github.com/Victor-Wambua/harambee/actions> Date: 2026-11-29
+- Final commit: the head of `main` when this file was last changed (`git log -1 -- docs/ACCEPTANCE.md`) CI: <https://github.com/Victor-Wambua/harambee/actions/runs/46305517757> (all jobs green on commit `9a9488c`) Date: 2026-11-29
 - Live demo: **not deployed by the builder** (the lead deploys; see `docs/OPERATIONS.md`) Source: <https://github.com/Victor-Wambua/harambee> Case study: `docs/CASE-STUDY.md`
 
 ## 1. Summary
