@@ -64,6 +64,11 @@ manager can fill it. Submit buttons disable while sending to stop double submits
 2. Home page shifted by 0.69 CLS when the demo bar appeared: slot reserved.
 3. The ledger table squashed its labels on a phone: tables stack under 40 rem with labels.
 4. A small "KES" beside a big figure falsely tripped the first figure-break test: lines are now counted by vertical overlap.
+5. A keyboard-only walkthrough showed focus staying on the page body after a pledge was saved, because the new heading arrives with the data and the focus call ran before it existed. `useTitle` now waits for the heading (`e2e/keyboard.spec.ts`).
+
+## Keyboard
+
+`e2e/keyboard.spec.ts` completes a pledge with Tab, typing and Enter only (the native date field is filled directly because its segment order depends on the browser's locale) and records the focus order of the drive page in `docs/evidence/keyboard-order.txt`. Focus lands on the page heading on load, then runs Pay now, Pledge, Public ledger, Report this drive, then wraps to the skip link, header links and the demo bar. Other flows were checked by the e2e specs through role and label selectors, which only work when the controls are reachable and named; they are not a full keyboard walkthrough.
 
 ## Not reviewed
 

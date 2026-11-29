@@ -1,0 +1,15 @@
+Tab order on the public drive page (first 14 stops after the heading, which holds focus on load)
+1. a: Pay now
+2. a: Pledge
+3. a: Public ledger
+4. a: Report this drive
+5. (page)
+6. a: Skip to the content
+7. a: Harambee: Home
+8. a: Home
+9. a: Check a receipt
+10. a: Committee sign in
+11. summary: Shared demo, resets nightlyDetails
+12. a: Pay now
+13. a: Pledge
+14. a: Public ledger

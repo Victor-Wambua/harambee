@@ -296,7 +296,27 @@ export function Loaded<T>(props: {
 export function useTitle(title: string): void {
   useEffect(() => {
     document.title = `${title} · ${t.app.name}`;
-    document.querySelector<HTMLElement>('main h1')?.focus();
+    const heading = () => document.querySelector<HTMLElement>('main h1');
+    if (heading()) {
+      heading()?.focus();
+      return;
+    }
+    // The heading arrives with the data: wait for it (at most 5 s), unless the person has already started typing.
+    const main = document.getElementById('main');
+    if (!main) return;
+    const watch = new MutationObserver(() => {
+      const h = heading();
+      if (!h) return;
+      watch.disconnect();
+      const a = document.activeElement;
+      if (!a || a === document.body || !main.contains(a) || !/^(input|select|textarea)$/i.test(a.tagName)) h.focus();
+    });
+    watch.observe(main, { childList: true, subtree: true });
+    const stop = setTimeout(() => watch.disconnect(), 5000);
+    return () => {
+      clearTimeout(stop);
+      watch.disconnect();
+    };
   }, [title]);
 }
 

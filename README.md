@@ -59,7 +59,7 @@ npm run measure             # 4x CPU, Slow 4G, offline
 npm run lighthouse
 ```
 
-143 unit tests (with fast-check properties), 162 integration tests in the Workers runtime, 17 end-to-end specs. CI never
+143 unit tests (with fast-check properties), 162 integration tests in the Workers runtime, 18 end-to-end specs. CI never
 calls a live gateway.
 
 ## Verified and not verified

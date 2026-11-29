@@ -63,7 +63,7 @@ looked at as it is built rather than at the end. Commit after every file from th
 | ----------------------------------------- | ------------------------------------------- |
 | Unit tests (property tests included)      | 143                                         |
 | Integration tests, in the Workers runtime | 162                                         |
-| End-to-end specs (Chromium phone project) | 17                                          |
+| End-to-end specs (Chromium phone project) | 18                                          |
 | Domain coverage                           | 100 % statements, 99.25 % branches          |
 | Shell JS, gzip                            | 32 KB (budget 150 KB)                       |
 | Lighthouse mobile (lab)                   | 100 / 100 / 100 / 100 on six pages          |
