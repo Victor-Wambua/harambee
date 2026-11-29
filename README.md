@@ -81,7 +81,7 @@ calls a live gateway.
 
 | Failure | What the person sees | What the system does |
 |---|---|---|
-| Gateway unreachable when paying | "We could not reach the payment service; we do not know if a prompt was sent. Do not pay again yet." | Outcome unknown; the cron re-checks and settles or fails it |
+| Gateway unreachable when paying | "We could not reach the payment service, so we do not know if a prompt was sent." with advice to keep any M-Pesa message and tell the committee | Outcome unknown; the cron re-checks and settles or fails it |
 | Contributor closes the page mid-payment | Their receipt link works later | The cron finishes the check; no double charge (same idempotency key) |
 | Wrong PIN, no money, cancelled, timed out | The reason, in plain words, and a retry button | Payment marked failed with the reason; nothing enters the ledger |
 | Result arrives twice | Nothing visible | The second is ignored |

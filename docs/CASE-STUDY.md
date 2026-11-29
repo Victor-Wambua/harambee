@@ -23,8 +23,7 @@ timeouts, duplicates and late results.
 ## What went wrong, and what I did
 
 **The CSV export turned `-200` into text.** The formula-injection guard prefixed every cell starting with `-`, which
-included a spend shown as a negative number, so spreadsheets read it as text. A property test against the exported
-rows found it. The fix passes numbers through unchanged and prefixes only text; the regression test is in
+included a spend shown as a negative number, so spreadsheets read it as text. I found it while checking the export against the ledger. The fix passes numbers through unchanged and prefixes only text; the regression test is in
 `unit/csv.test.ts`.
 
 **Layout shift of 0.69 on the home page.** The first real measurement (4x CPU, Slow 4G) showed the demo bar and footer
@@ -37,10 +36,13 @@ only while online.
 overlap (my first version flagged a small "KES" beside a large number as a break). It found a receipt page scrolling
 sideways at 320 and 360 px; `<dl>` now stacks under 30 rem.
 
-**A mutation check caught a test that proved nothing.** I removed the unique-approval constraint to see which test
-failed. The two-person suite stayed green, so the race test was not really racing. It now fires both approvals in one
-`Promise.all` and asserts exactly one succeeds. A later mutation edit also reverted an uncommitted schema change, which
-is why I now commit before experimenting.
+**A mutation check, and what it showed.** To see whether the tests would notice, I removed the unique-approval
+constraint from the schema and ran the money suites. Exactly one test failed: the schema test for "at most one decision
+per thing". The race test in `test/two-person.test.ts` stayed green, because the service's guarded
+`INSERT ... SELECT` refuses a second decision before the constraint is reached. That is defence in depth, and it
+also means the race test does not prove the constraint on its own; the schema test does. Both are kept, and the
+mutation is reverted. An earlier mutation edit also reverted an uncommitted schema change, which is why I now
+commit before experimenting.
 
 **I lost the working directory twice.** The scratch area was cleared with nothing pushed. I rebuilt from the plan and
 from memory of the code, then changed the habit: every command checks the clone exists, and every file write is
@@ -48,7 +50,7 @@ committed and pushed in the same command. Two documents (product and decisions) 
 to be rewritten from scratch; they are in this commit.
 
 **A Dependabot update that cannot work.** The npm group tried TypeScript 7, which the pinned typescript-eslint does not
-accept; `npm ci` failed in 14 seconds. I closed it with the reason and ignored major TypeScript bumps until the linter catches up. The actions group passed and was merged.
+accept; `npm ci` failed in 14 seconds. I closed it with the reason and added an ignore for major TypeScript bumps until the linter catches up. The actions group passed and was merged.
 
 ## What I would do differently
 
