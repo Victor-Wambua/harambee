@@ -11,7 +11,6 @@ import type { GatewayClient, GatewayResponse } from '../worker/gateway/types';
 export const NOON = Date.parse('2026-11-28T09:00:00Z');
 export const TODAY = '2026-11-28';
 
-let seq = 0;
 let ipSeq = 0;
 /** A fresh documentation-range address, so one test's rate-limit counters never affect another's. */
 export function nextIp(): string {

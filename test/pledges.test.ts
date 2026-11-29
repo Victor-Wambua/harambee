@@ -113,15 +113,13 @@ describe('pledges', () => {
     const a = await makeDrive(h);
     const b = await makeDrive(h);
     const pid = (await pledge(h.client(), a.id)).body.data.id as string;
-    const r = await h
-      .client()
-      .post(`/api/pub/drives/${b.id}/pay`, {
-        checkout_key: key(),
-        phone: newPhone(),
-        amount: 100,
-        pledge_id: pid,
-        scenario: 'success',
-      });
+    const r = await h.client().post(`/api/pub/drives/${b.id}/pay`, {
+      checkout_key: key(),
+      phone: newPhone(),
+      amount: 100,
+      pledge_id: pid,
+      scenario: 'success',
+    });
     expect(r.status).toBe(422);
     expect(r.body.error.field).toBe('pledge_id');
   });
@@ -141,15 +139,13 @@ describe('pledges', () => {
     expect(await publicDrive(h, d.id)).toMatchObject({ pledged: 0, outstanding: 0, pledge_count: 0 });
     expect(
       (
-        await h
-          .client()
-          .post(`/api/pub/drives/${d.id}/pay`, {
-            checkout_key: key(),
-            phone: newPhone(),
-            amount: 100,
-            pledge_id: pid,
-            scenario: 'success',
-          })
+        await h.client().post(`/api/pub/drives/${d.id}/pay`, {
+          checkout_key: key(),
+          phone: newPhone(),
+          amount: 100,
+          pledge_id: pid,
+          scenario: 'success',
+        })
       ).status,
     ).toBe(422);
   });
@@ -174,14 +170,12 @@ describe('pledges', () => {
     });
     expect(
       (
-        await h
-          .client()
-          .post(`/api/pub/drives/${d.id}/pay`, {
-            checkout_key: key(),
-            phone: newPhone(),
-            amount: 100,
-            scenario: 'success',
-          })
+        await h.client().post(`/api/pub/drives/${d.id}/pay`, {
+          checkout_key: key(),
+          phone: newPhone(),
+          amount: 100,
+          scenario: 'success',
+        })
       ).status,
     ).toBe(201);
   });

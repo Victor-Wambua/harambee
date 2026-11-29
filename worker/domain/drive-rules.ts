@@ -29,11 +29,13 @@ export const LIMITS = {
 /** Trims, collapses whitespace and drops control characters. Output encoding is the second line of defence. */
 export function cleanText(input: unknown): string {
   if (typeof input !== 'string') return '';
-  // eslint-disable-next-line no-control-regex
-  return input
-    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    input
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 const PAYOUT = /^[\p{L}\p{N} ()#.,'-]+$/u;
