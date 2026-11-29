@@ -1,0 +1,29 @@
+GET / -> 200
+  content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  x-content-type-options: nosniff
+  x-frame-options: DENY
+  referrer-policy: no-referrer
+  permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  strict-transport-security: max-age=31536000; includeSubDomains
+GET /d/cfvj0xgc8r9wamtpss3z -> 200
+  content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  x-content-type-options: nosniff
+  x-frame-options: DENY
+  referrer-policy: no-referrer
+  permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  strict-transport-security: max-age=31536000; includeSubDomains
+GET /sign-in -> 200
+  content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  x-content-type-options: nosniff
+  x-frame-options: DENY
+  referrer-policy: no-referrer
+  permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  strict-transport-security: max-age=31536000; includeSubDomains
+GET /api/pub/drives/<id> -> 200
+  cache-control: no-store
+  content-security-policy: default-src 'none'; frame-ancestors 'none'
+POST /api/auth/login -> 200
+  set-cookie: hb_session=<value>; Max-Age=43200; Path=/; HttpOnly; SameSite=Strict
+  set-cookie: hb_csrf=<value>; Max-Age=43200; Path=/; SameSite=Strict
+
+(Local run over plain http: the Secure flag is added over https, which every deployment uses. See test/auth.test.ts.)
