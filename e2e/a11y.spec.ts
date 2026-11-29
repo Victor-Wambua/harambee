@@ -106,6 +106,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
       await signIn(page, 'Otieno Odhiambo');
       await visit('desk-list', '/desk', h1('Your drives'));
+      await visit('desk-closed', `/desk/${data.closed}`, h1(/Kiambu/));
       await visit('desk-treasurer', `/desk/${data.fresh}`, h1('Accessibility check fund'));
       await visit('cash-form', `/desk/${data.fresh}/cash`, h1('Record cash received'));
       await visit('spend-form', `/desk/${data.fresh}/spend`, h1('Propose spending'));
@@ -126,7 +127,6 @@ for (const scheme of ['light', 'dark'] as const) {
       await signIn(page, 'Wanjiru Kariuki');
       await visit('new-drive', '/desk/new', h1('Start a drive'));
       await visit('close-form', `/desk/${data.fresh}/close`, h1('Propose closing the drive'));
-      await visit('desk-closed', `/desk/${data.closed}`, h1(/Kiambu/));
 
       await page.goto('/operator');
       await page.getByLabel('Operator token').fill('dev-operator-token-change-me');
