@@ -11,7 +11,7 @@ A row is **Met** only with evidence. A row is **Not met** or **Not verified** ot
 
 | Met | Not met | Not verified |
 | --- | ------- | ------------ |
-| 39  | 1       | 7            |
+| 38  | 1       | 8            |
 
 ## 2. Criteria
 
