@@ -1,0 +1,7 @@
+# Pledge pages, payment pages and receipts are private capability links, and the committee desk is not for search.
+User-agent: *
+Disallow: /p/
+Disallow: /c/
+Disallow: /r/
+Disallow: /desk/
+Disallow: /api/
