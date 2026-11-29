@@ -1,0 +1,76 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "harambee",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-20",
+  // Without this, a Worker on workers.dev cannot fetch another workers.dev Worker on the same account: the request
+  // comes back as Cloudflare error 1042 (an HTML-ish error page, not JSON). With it, fetch() always goes out over
+  // the public internet, which is how the deployed gateway is reached.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // The PWA is built into dist/web by `npm run build:web`. Only /api/* runs the Worker first; every other path is
+  // served from the built assets, and unknown paths (a drive's /d/<id>, a receipt's /r/<id>) get the app shell.
+  "assets": {
+    "directory": "./dist/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "harambee",
+      // PLACEHOLDER. Replace with the id printed by `npx wrangler d1 create harambee` (docs/OPERATIONS.md).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Re-checks payments left waiting (for example when the contributor closed the page) and late gateway results, applies
+  // the data-retention rules, and (demo only) seeds a new demo and resets it once per Nairobi day.
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
+  // Non-secret configuration. Secrets are listed in .dev.vars.example and set with `wrangler secret put`.
+  "vars": {
+    "GATEWAY_URL": "https://mpesa-gateway.victorwambua004.workers.dev",
+    "DEMO_MODE": "true",
+    "IDLE_LOCK_SECONDS": "180",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  // A second deployment that talks to the Safaricom SANDBOX gateway, so a real prompt can reach a real phone:
+  // `npm run build && npx wrangler deploy --env sandbox`. Separate Worker, database and secrets, so the mock demo above is
+  // never mixed with real-prompt traffic. Environments do not inherit vars, bindings or triggers.
+  "env": {
+    "sandbox": {
+      "name": "harambee-sbx",
+      "compatibility_flags": ["global_fetch_strictly_public"],
+      "assets": {
+        "directory": "./dist/web",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*"],
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "harambee-sbx",
+          // PLACEHOLDER. Replace with the id printed by `npx wrangler d1 create harambee-sbx`.
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "triggers": {
+        "crons": ["* * * * *"],
+      },
+      "vars": {
+        "GATEWAY_URL": "https://gateway-sbx.victorwambua004.workers.dev",
+        "DEMO_MODE": "true",
+        "IDLE_LOCK_SECONDS": "180",
+      },
+      "observability": {
+        "enabled": true,
+      },
+    },
+  },
+}
